@@ -96,7 +96,7 @@ Révolutionner l'apprentissage étudiant en créant une plateforme intelligente 
 
 | Levier         | Flexibilité | Justification                                                                                                                                  |
 | -------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Budget**     | **Rigide**  | Budget fixe de **28 800 $** alloué pour la session (**240 h-p × 120 $/h**). Aucun financement supplémentaire disponible.                       |
+| **Budget**     | **Rigide**  | Budget fixe de **28 800 $** alloué pour la session (**240 h-p × 90 $/h**). Aucun financement supplémentaire disponible.                       |
 | **Échéancier** | **Moyen**   | Date de fin de session fixée au **15 décembre 2025**, possibilité de réajuster les jalons intermédiaires de **±1 semaine**.                    |
 | **Portée**     | **Souple**  | Fonctionnalités priorisées et ajustées selon les retours et contraintes. Certaines avancées (ex. diagrammes complexes) peuvent être reportées. |
 
@@ -104,29 +104,29 @@ Révolutionner l'apprentissage étudiant en créant une plateforme intelligente 
 
 ## Coûts basés sur l'effort (heures-personne)
 
-| Phase du projet                 | Effort estimé (h-p) | Coût (120 $/h) |
+| Phase du projet                 | Effort estimé (h-p) | Coût (90 $/h) |
 | ------------------------------- | ------------------- | -------------- |
-| Planification et analyse        | 30                  | 3 600 $        |
-| Développement backend (API, IA) | 80                  | 9 600 $        |
-| Développement frontend          | 60                  | 7 200 $        |
-| Intégration et tests            | 40                  | 4 800 $        |
-| Documentation                   | 15                  | 1 800 $        |
-| Déploiement et maintenance      | 15                  | 1 800 $        |
-| **TOTAL**                       | **240**             | **28 800 $**   |
+| Planification et analyse        | 40                  | 3 600 $        |
+| Développement backend (API, IA) | 106                 | 9 540 $        |
+| Développement frontend          | 80                  | 7 200 $        |
+| Intégration et tests            | 53                  | 4 770 $        |
+| Documentation                   | 20                  | 1 800 $        |
+| Déploiement et maintenance      | 20                  | 1 800 $        |
+| **TOTAL**                       | **319**             | **28 800 $**   |
 
 **Hypothèses :**
 
-* Équipe de **3–4 développeurs** sur **12–14 semaines**
-* **120 $/h**
+* Équipe de **4 développeurs** sur **12–14 semaines**
+* **90 $/h**
 * Aucun **coût d'infrastructure** externe (services cloud gratuits/étudiants)
 * Aucun **coût de licence** (outils open-source)
 
 **Répartition temporelle :**
 
-* **Semaines 1–2 :** Planification (**20 h-p**)
-* **Semaines 3–8 :** Développement principal (**140 h-p**)
-* **Semaines 9–11 :** Tests et raffinement (**50 h-p**)
-* **Semaines 12–14 :** Déploiement et documentation (**30 h-p**)
+* **Semaines 1–2 :** Planification (**40 h-p**)
+* **Semaines 3–8 :** Développement principal (**186 h-p**)
+* **Semaines 9–11 :** Tests et raffinement (**53 h-p**)
+* **Semaines 12–14 :** Déploiement et documentation (**40 h-p**)
 
 ---
 
@@ -166,7 +166,7 @@ Révolutionner l'apprentissage étudiant en créant une plateforme intelligente 
 
 ## Contexte d'affaires
 
-* **Positionnement marché :** Devenir la **#1 plateforme d'apprentissage IA** pour les étudiants francophones au Québec
+* **Positionnement marché :** Devenir la #1 plateforme d'apprentissage IA** pour les étudiants francophones au Québec
 * **Scalabilité :** Architecture prête pour une **croissance ×10 en 6 mois**
 * **Réplicabilité :** Modèle applicable à d'autres domaines (apprentissage professionnel, formation continue)
 
