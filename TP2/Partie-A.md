@@ -49,7 +49,7 @@ Révolutionner l'apprentissage étudiant en créant une plateforme intelligente 
 
 ## Périmètre du produit
 
-### ✅ Ce qui **EST** inclus
+### Ce qui **EST** inclus
 
 **Fonctionnalités de génération de contenu :**
 
@@ -74,10 +74,10 @@ Révolutionner l'apprentissage étudiant en créant une plateforme intelligente 
 **Administration :**
 
 * **Gestion des utilisateurs et rôles**
-* **Système d'authentification** (`Clerk`)
+* **Système d'authentification** (Clerk)
 * **Tableau de bord administrateur**
 
-### ❌ Ce qui **N'EST PAS** inclus
+### Ce qui **N'EST PAS** inclus
 
 * Intégration avec des **LMS** externes (Moodle, Blackboard)
 * Application **mobile native** (iOS/Android)
