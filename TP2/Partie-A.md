@@ -96,7 +96,7 @@ Révolutionner l'apprentissage étudiant en créant une plateforme intelligente 
 
 | Levier         | Flexibilité | Justification                                                                                                                                  |
 | -------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Budget**     | **Rigide**  | Budget fixe de **28 800 $** alloué pour la session (**240 h-p × 90 $/h**). Aucun financement supplémentaire disponible.                       |
+| **Budget**     | **Rigide**  | Budget fixe de **28 800 $** alloué pour la session (**319 h-p × 90 $/h**). Aucun financement supplémentaire disponible.                       |
 | **Échéancier** | **Moyen**   | Date de fin de session fixée au **15 décembre 2025**, possibilité de réajuster les jalons intermédiaires de **±1 semaine**.                    |
 | **Portée**     | **Souple**  | Fonctionnalités priorisées et ajustées selon les retours et contraintes. Certaines avancées (ex. diagrammes complexes) peuvent être reportées. |
 
