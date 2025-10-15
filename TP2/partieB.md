@@ -69,12 +69,11 @@ Le nom de notre équipe est Studia, ce nom représente le but réel de l’appli
 - Swagger UI : visualiser les appels API.
 - README (dans le dépôt GitLab).
 - Trello : suivi des tâches (en cours, terminées, à faire).
-- 
+
 **Livrables**
 
 - Google Docs : rédaction et remise des rapports (format PDF).
 - Google Sheets : liste des activités et gestion du temps.
-- (0,4 pt) c) La logistique de coordination de l'équipe. 
 
 ---
 ### Logistique et coordination
