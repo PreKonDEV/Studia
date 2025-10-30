@@ -14,13 +14,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Modèle exemple pour tester la configuration
+// Modèle compatible avec Clerk
 model User {
-  id        String   @id @default(cuid())
+  id        String   @id // ID Clerk
   email     String   @unique
-  name      String?
+  firstName String?
+  lastName  String?
+  imageUrl  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
-  @@map("users")
+
 }
