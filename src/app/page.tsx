@@ -1,23 +1,53 @@
+"use client";
+
+import {useState} from 'react'
+import {Dialog, DialogPanel} from '@headlessui/react'
+import {Bars3Icon, XMarkIcon} from '@heroicons/react/24/outline'
 import Link from "next/link";
-import { SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
+import {SignedIn, SignedOut, UserButton} from '@clerk/nextjs';
 import DarkVeil from "@/app/components/darkveil";
+import FeaturesSection from "@/app/Features";
 
-export default function Home() {
+const navigation = [
+    {name: 'Fonctionnalités', href: '#features'},
+]
+
+export default function Example() {
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
     return (
-        <main className="relative min-h-screen overflow-hidden  text-white">
-            <div className="pointer-events-none absolute inset-0 -z-10">
-                <div className="absolute inset-0 ">
-                    <DarkVeil
-                    />
-                </div>
-                <div className="absolute inset-0 opacity-[0.08] mix-blend-soft-light [background-image:radial-gradient(transparent_0,transparent_1px,#000_1px)] [background-size:4px_4px]" />
-            </div>
-
-            <header className="bg-auto text-white">
-                <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between">
-                        <h1 className="text-2xl font-bold text-white">Studia</h1>
-                        <div className="flex items-center space-x-4">
+        <div className="bg-black">
+            <header className="absolute inset-x-0 top-0 z-50">
+                <nav aria-label="Global" className="flex items-center justify-between p-6 lg:px-8">
+                    <div className="flex lg:flex-1">
+                        <a href="#" className="-m-1.5 p-1.5">
+                            <h1 className="text-2xl text-white font-bold">Studia</h1>
+                            {/*<img*/}
+                            {/*    alt=""*/}
+                            {/*    src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"*/}
+                            {/*    className="h-8 w-auto"*/}
+                            {/*/>*/}
+                        </a>
+                    </div>
+                    <div className="flex lg:hidden">
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen(true)}
+                            className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-200"
+                        >
+                            <span className="sr-only">Open main menu</span>
+                            <Bars3Icon aria-hidden="true" className="size-6"/>
+                        </button>
+                    </div>
+                    <div className="hidden lg:flex lg:gap-x-12">
+                        {navigation.map((item) => (
+                            <a key={item.name} href={item.href} className="text-sm/6 font-semibold text-white">
+                                {item.name}
+                            </a>
+                        ))}
+                    </div>
+                    <div className="hidden lg:flex lg:flex-1 lg:justify-end">
+                        <div className="flex items-center gap-3">
                             <SignedIn>
                                 <Link
                                     href="/dashboard"
@@ -25,12 +55,17 @@ export default function Home() {
                                 >
                                     Dashboard
                                 </Link>
-                                <UserButton afterSignOutUrl="/" />
+                                <UserButton afterSignOutUrl="/"/>
                             </SignedIn>
+
+                        </div>
+
+                        <div className="flex items-center gap-3">
+
                             <SignedOut>
                                 <Link
                                     href="/sign-in"
-                                    className="text-shadow-white hover:text-blue-700 font-medium"
+                                    className="text-white hover:text-blue-700 font-medium"
                                 >
                                     Se connecter
                                 </Link>
@@ -42,54 +77,156 @@ export default function Home() {
                                 </Link>
                             </SignedOut>
                         </div>
+
                     </div>
-                </div>
+
+                </nav>
+                <Dialog open={mobileMenuOpen} onClose={setMobileMenuOpen} className="lg:hidden">
+                    <div className="fixed inset-0 z-50"/>
+                    <DialogPanel
+                        className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-gray-900 p-6 sm:max-w-sm sm:ring-1 sm:ring-gray-100/10">
+                        <div className="flex items-center justify-between">
+                            <a href="#" className="-m-1.5 p-1.5">
+                                <span className="sr-only">Studia</span>
+                                {/*<img*/}
+                                {/*    alt=""*/}
+                                {/*    src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"*/}
+                                {/*    className="h-8 w-auto"*/}
+                                {/*/>*/}
+                            </a>
+                            <button
+                                type="button"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="-m-2.5 rounded-md p-2.5 text-gray-200"
+                            >
+                                <span className="sr-only">Close menu</span>
+                                <XMarkIcon aria-hidden="true" className="size-6"/>
+                            </button>
+                        </div>
+                        <div className="mt-6 flow-root">
+                            <div className="-my-6 divide-y divide-white/10">
+                                <div className="space-y-2 py-6">
+                                    {navigation.map((item) => (
+                                        <a
+                                            key={item.name}
+                                            href={item.href}
+                                            className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-white hover:bg-white/5"
+                                        >
+                                            {item.name}
+                                        </a>
+                                    ))}
+                                </div>
+                                <div className="py-6">
+                                    <div className="flex gap-5 flex-row">
+                                        <SignedIn>
+                                            <UserButton afterSignOutUrl="/"/>
+                                            <Link
+                                                href="/dashboard"
+                                                className="text-blue-600 hover:text-blue-700 font-medium"
+                                            >
+                                                Dashboard
+                                            </Link>
+                                        </SignedIn>
+
+                                    </div>
+
+                                    <div className="flex items-center gap-3 flex-row">
+
+                                        <SignedOut>
+                                            <Link
+                                                href="/sign-in"
+                                                className="text-white hover:text-blue-700 font-medium"
+                                            >
+                                                Se connecter
+                                            </Link>
+                                            <Link
+                                                href="/sign-up"
+                                                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                                            >
+                                                Créer un compte
+                                            </Link>
+                                        </SignedOut>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </DialogPanel>
+                </Dialog>
             </header>
 
-
-            {/* Hero */}
-            <section className="mx-auto max-w-4xl px-6 pt-6 text-center">
-                <h1 className="mt-6 text-4xl font-extrabold leading-tight text-white sm:text-5xl md:text-6xl">
-                    Notes d'étude<br className="hidden sm:block" />
-                    alimenté par l'IA
-                </h1>
-
-                <h3>Transformez vos enregistrements de cours, manuels et notes en puissants supports d'étude grâce à notre assistant IA de nouvelle génération.</h3>
-
-                <div className="mt-8 flex items-center justify-center gap-4">
-                    <SignedIn>
-                        <div className="space-y-4">
-                            <p className="text-lg text-gray-300">
-                                Bienvenue de retour !
-                            </p>
-                            <Link
-                                href="/dashboard"
-                                className="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors"
-                            >
-                                Accéder à mon dashboard
-                            </Link>
-                        </div>
-                    </SignedIn>
-                    <SignedOut>
-                        <div className="space-x-4">
-                            <Link
-                                href="/sign-up"
-                                className="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors"
-                            >
-                                Commencer gratuitement
-                            </Link>
-                            <Link
-                                href="/sign-in"
-                                className="inline-block bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-medium border-2 border-blue-600 hover:bg-blue-50 transition-colors"
-                            >
-                                Se connecter
-                            </Link>
-                        </div>
-                    </SignedOut>
+            <div className="relative isolate px-6 pt-14 lg:px-8">
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80"
+                >
                 </div>
+                <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
+                    {/*Badge audessu du titre*/}
+                    {/*<div className="hidden sm:mb-8 sm:flex sm:justify-center">*/}
+                    {/*    <div*/}
+                    {/*        className="relative rounded-full px-3 py-1 text-sm/6 text-gray-400 ring-1 ring-white/10 hover:ring-white/20">*/}
+                    {/*        Announcing our next round of funding.{' '}*/}
+                    {/*        <a href="#" className="font-semibold text-indigo-400">*/}
+                    {/*            <span aria-hidden="true" className="absolute inset-0"/>*/}
+                    {/*            Read more <span aria-hidden="true">&rarr;</span>*/}
+                    {/*        </a>*/}
+                    {/*    </div>*/}
+                    {/*</div>*/}
+                    <div className="text-center">
+                        <h1 className="text-5xl font-semibold tracking-tight text-balance text-white sm:text-7xl">
+                            Notes d'étude
+                            alimentées par l'IA
+                        </h1>
+                        <p className="mt-8 text-lg font-medium text-pretty text-gray-400 sm:text-xl/8">
+                            Transformez vos enregistrements de cours, manuels et notes en puissants supports d'étude grâce à notre assistant IA de nouvelle génération.
+                        </p>
+                        <div className="mt-10 flex items-center justify-center gap-x-6">
+                            <SignedIn>
+                                <div className="space-y-4">
+                                    <p className="text-lg text-gray-300">
+                                        Bienvenue !
+                                    </p>
+                                    <Link
+                                        href="/dashboard"
+                                        className="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors"
+                                    >
+                                        Accéder à mon dashboard
+                                    </Link>
+                                </div>
+                            </SignedIn>
+                            <SignedOut>
+                                <div className="space-x-4 space-y-4">
+                                    <Link
+                                        href="/sign-up"
+                                        className="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors"
+                                    >
+                                        Commencer gratuitement
+                                    </Link>
+                                    <Link
+                                        href="/sign-in"
+                                        className="inline-block bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-medium border-2 border-blue-600 hover:bg-blue-50 transition-colors"
+                                    >
+                                        Se connecter
+                                    </Link>
+                                </div>
+                            </SignedOut>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10">
+                    {/* On rend DarkVeil un peu plus grand pour éviter de voir les bords après le clip */}
+                    <div className="absolute inset-0 -z-10 overflow-hidden w-screen max-w-full h-screen">
+                        <DarkVeil
 
-            </section>
-
-        </main>
-    );
+                        />
+                    </div>
+                </div>
+            </div>
+            <div className="">
+                <FeaturesSection />
+            </div>
+        </div>
+    )
 }
