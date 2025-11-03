@@ -5,7 +5,7 @@ import {Dialog, DialogPanel} from '@headlessui/react'
 import {Bars3Icon, XMarkIcon} from '@heroicons/react/24/outline'
 import Link from "next/link";
 import {SignedIn, SignedOut, UserButton} from '@clerk/nextjs';
-import DarkVeil from "@/app/components/darkveil";
+import DarkVeil from "@/components/darkveil";
 import FeaturesSection from "@/app/Features";
 
 const navigation = [
