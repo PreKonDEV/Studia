@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { Home, HelpCircle, Globe, RefreshCw, Crown, Sun, Moon, Folder, Plus } from "lucide-react"
+import { useState, useEffect } from "react"
+import { Home, HelpCircle, Globe, RefreshCw, Crown, Sun, Moon, Folder } from "lucide-react"
 
 import {
   Sidebar,
@@ -21,36 +21,49 @@ import { Badge } from "@/components/ui/badge"
 import { SignedOut, UserButton, useUser } from "@clerk/nextjs"
 import { useTheme } from "next-themes"
 import Link from "next/link"
+import { CreateSpaceDialog } from "@/components/create-space-dialog"
 
 type Space = {
   id: string
   name: string
-  href: string
+  color?: string | null
+  _count?: {
+    notes: number
+  }
 }
-
-// Placeholder 
-const initialSpaces: Space[] = [
-  { id: "myspace", name: "MySpace", href: "/" },
-]
 
 export function AppSidebar() {
   const { user } = useUser()
   const { theme, setTheme } = useTheme()
   const displayName = user?.firstName || user?.fullName || user?.username || "Guest"
-  const initials = (user?.firstName?.[0] || user?.fullName?.[0] || "?").toUpperCase()
 
   // Placeholder
   const credits = 500
   const role = "Tester"
 
-  // Placeholder need to fetch from db
-  const [spaces, setSpaces] = useState<Space[]>(initialSpaces)
+  const [spaces, setSpaces] = useState<Space[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const handleCreateSpace = () => {
-    // TODO replace with real logic
-    const n = spaces.length + 1
-    const newSpace: Space = { id: `space-${n}`, name: `Space ${n}`, href: "#" }
-    setSpaces((prev) => [...prev, newSpace])
+  const fetchSpaces = async () => {
+    try {
+      const response = await fetch("/api/spaces")
+      if (response.ok) {
+        const data = await response.json()
+        setSpaces(data)
+      }
+    } catch (error) {
+      console.error("Erreur lors du chargement des spaces:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchSpaces()
+  }, [])
+
+  const handleSpaceCreated = () => {
+    fetchSpaces()
   }
 
   return (
@@ -66,31 +79,48 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <Separator />
-          <SidebarGroupLabel>My Spaces</SidebarGroupLabel>
+          <SidebarGroupLabel>Mes Spaces</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {spaces.map((space) => (
-                <SidebarMenuItem key={space.id}>
-                  <SidebarMenuButton asChild>
-                    <a href={space.href} aria-label={`Open space ${space.name}`}>
-                      <Folder />
-                      <span>{space.name}</span>
-                    </a>
-                  </SidebarMenuButton>
+              {loading ? (
+                <SidebarMenuItem>
+                  <div className="px-2 py-1 text-sm text-muted-foreground">Chargement...</div>
                 </SidebarMenuItem>
-              ))}
+              ) : spaces.length === 0 ? (
+                <SidebarMenuItem>
+                  <div className="px-2 py-1 text-sm text-muted-foreground">Aucun space</div>
+                </SidebarMenuItem>
+              ) : (
+                spaces.map((space) => (
+                  <SidebarMenuItem key={space.id}>
+                    <SidebarMenuButton asChild>
+                      <Link href={`/dashboard/${space.id}`} aria-label={`Ouvrir ${space.name}`}>
+                        <Folder style={{ color: space.color || undefined }} />
+                        <span>{space.name}</span>
+                        {space._count && space._count.notes > 0 && (
+                          <Badge variant="secondary" className="ml-auto text-xs">
+                            {space._count.notes}
+                          </Badge>
+                        )}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))
+              )}
 
               {/* New Space action */}
               <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  className="border border-dashed bg-transparent shadow-none text-muted-foreground hover:text-foreground"
-                >
-                  <button type="button" onClick={handleCreateSpace} aria-label="Create new space">
-                    <Plus />
-                    <span>New Space</span>
-                  </button>
-                </SidebarMenuButton>
+                <CreateSpaceDialog
+                  onSpaceCreated={handleSpaceCreated}
+                  trigger={
+                    <SidebarMenuButton
+                      className="border border-dashed bg-transparent shadow-none text-muted-foreground hover:text-foreground"
+                    >
+                      <Folder />
+                      <span>Nouveau Space</span>
+                    </SidebarMenuButton>
+                  }
+                />
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>

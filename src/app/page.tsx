@@ -174,11 +174,11 @@ export default function Example() {
                     {/*</div>*/}
                     <div className="text-center">
                         <h1 className="text-5xl font-semibold tracking-tight text-balance text-white sm:text-7xl">
-                            Notes d'étude
-                            alimentées par l'IA
+                            Notes d&apos;étude
+                            alimentées par l&apos;IA
                         </h1>
                         <p className="mt-8 text-lg font-medium text-pretty text-gray-400 sm:text-xl/8">
-                            Transformez vos enregistrements de cours, manuels et notes en puissants supports d'étude grâce à notre assistant IA de nouvelle génération.
+                            Transformez vos enregistrements de cours, manuels et notes en puissants supports d&apos;étude grâce à notre assistant IA de nouvelle génération.
                         </p>
                         <div className="mt-10 flex items-center justify-center gap-x-6">
                             <SignedIn>

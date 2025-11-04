@@ -43,7 +43,7 @@ export default function FeaturesSection() {
                     Tout les fonctionnalités
                 </h2>
                 <p className="mt-4 text-base text-white/70">
-                    Conçue pour transformer votre façon d'étudier et maximiser votre potentiel d'apprentissage.
+                    Conçue pour transformer votre façon d&apos;étudier et maximiser votre potentiel d&apos;apprentissage.
                 </p>
             </div>
 
