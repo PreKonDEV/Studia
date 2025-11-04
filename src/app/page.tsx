@@ -193,7 +193,7 @@ export default function Example() {
                                     </p>
                                     <Link
                                         href="/dashboard"
-                                        className="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors"
+                                        className="inline-block bg-landingpage text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-landingpage_hover transition-colors"
                                     >
                                         Accéder à mon dashboard
                                     </Link>
@@ -203,13 +203,13 @@ export default function Example() {
                                 <div className="space-x-4 space-y-4">
                                     <Link
                                         href="/sign-up"
-                                        className="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors"
+                                        className="inline-block bg-landingpage text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-landingpage_hover transition-colors"
                                     >
                                         Commencer gratuitement
                                     </Link>
                                     <Link
                                         href="/sign-in"
-                                        className="inline-block bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-medium border-2 border-blue-600 hover:bg-blue-50 transition-colors"
+                                        className="inline-block bg-white text-landingpage px-8 py-4 rounded-lg text-lg font-medium border-2 border-landingpage hover:bg-blue-50 transition-colors"
                                     >
                                         Se connecter
                                     </Link>
