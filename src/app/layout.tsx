@@ -27,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="fr" suppressHydrationWarning className="scroll-smooth">
+      <html lang="fr" suppressHydrationWarning className="" data-scroll-behavior="smooth">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
           <ThemeProvider>
             {children}
