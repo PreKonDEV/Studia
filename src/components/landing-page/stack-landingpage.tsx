@@ -110,7 +110,7 @@ const CategoryBadge = ({ text }: { text: string }) => (
 
 export default function StackLandingpage() {
     return (
-        <section className="bg-black text-foreground py-20 sm:py-28">
+        <section className="bg-black text-foreground py-20 sm:py-28" id="stack">
             <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <div className="text-center">

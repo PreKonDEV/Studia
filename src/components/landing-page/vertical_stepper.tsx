@@ -44,7 +44,7 @@ const steps = [
 
 export default function ProcessStepper() {
     return (
-        <div className="p-8 bg-dark">
+        <section className="p-8 bg-dark" id={"how"}>
             <h2 className="text-4xl font-bold text-center sm:text-5xl text-landingpage">
                 Comment ça marche
             </h2>
@@ -77,6 +77,6 @@ export default function ProcessStepper() {
                     </li>
                 ))}
             </ol>
-        </div>
+        </section>
     );
 }

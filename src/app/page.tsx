@@ -12,6 +12,9 @@ import FooterLandingpage from "@/components/footer-landingpage";
 import StackLandingpage from "@/components/landing-page/stack-landingpage";
 const navigation = [
     {name: 'Fonctionnalités', href: '#features'},
+    {name: 'Comment ça marche', href: '#how'},
+    {name: 'Technologies', href: '#stack'},
+
 ]
 
 export default function Example() {
