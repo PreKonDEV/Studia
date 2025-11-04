@@ -1,8 +1,8 @@
-// app/components/Features.tsx
+// app/components/feature.tsx
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Shield, Zap, Layers, Bot, Globe, Clock,FileText ,Files} from "lucide-react"
 
-const features = [
+const feature = [
     {
         title: "Notes générées par l'IA",
         description: "Transformez du texte brut ou des PDF en supports d'étude clairs et complets en un simple clic. Notre IA analyse et structure le contenu pour une compréhension optimale.",
@@ -37,9 +37,9 @@ const features = [
 
 export default function FeaturesSection() {
     return (
-        <section id="features" className="relative mx-auto max-w-7xl px-6 py-24 sm:py-32">
+        <section id="features" className="relative mx-auto max-w-7xl px-6 py-12 sm:py-24">
             <div className="mx-auto max-w-3xl text-center mb-16">
-                <h2 className="text-4xl font-bold tracking-tight sm:text-5xl text-blue-600">
+                <h2 className="text-4xl font-bold tracking-tight sm:text-5xl text-landingpage">
                     Tout les fonctionnalités
                 </h2>
                 <p className="mt-4 text-base text-white/70">
@@ -48,7 +48,7 @@ export default function FeaturesSection() {
             </div>
 
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {features.map((feature) => (
+                {feature.map((feature) => (
                     <Card
                         key={feature.title}
                         className="relative border-white/10 bg-white/5 backdrop-blur transition hover:bg-white/10"
@@ -58,7 +58,7 @@ export default function FeaturesSection() {
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
                                     <feature.icon className="h-5 w-5 text-white" />
                                 </div>
-                                <CardTitle className="text-lg text-blue-600">{feature.title}</CardTitle>
+                                <CardTitle className="text-lg text-landingpage">{feature.title}</CardTitle>
                             </div>
                         </CardHeader>
                         <CardContent>

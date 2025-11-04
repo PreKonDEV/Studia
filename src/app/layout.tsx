@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ClerkProvider } from '@clerk/nextjs';
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
+import FooterLandingpage from "@/components/footer-landingpage";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,11 +27,13 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="fr" suppressHydrationWarning>
+      <html lang="fr" suppressHydrationWarning className="scroll-smooth">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
           <ThemeProvider>
             {children}
           </ThemeProvider>
+          <FooterLandingpage/>
+
         </body>
       </html>
     </ClerkProvider>
