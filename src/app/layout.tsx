@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ClerkProvider } from '@clerk/nextjs';
+import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 import FooterLandingpage from "@/components/footer-landingpage";
@@ -27,13 +27,18 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="fr" suppressHydrationWarning className="" data-scroll-behavior="smooth">
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-          <ThemeProvider>
-            {children}
-          </ThemeProvider>
-          <FooterLandingpage/>
-
+      <html
+        lang="fr"
+        suppressHydrationWarning
+        className=""
+        data-scroll-behavior="smooth"
+      >
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <body
+          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        >
+          <ThemeProvider>{children}</ThemeProvider>
+          <FooterLandingpage />
         </body>
       </html>
     </ClerkProvider>
