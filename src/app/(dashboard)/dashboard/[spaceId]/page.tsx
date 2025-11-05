@@ -1,0 +1,311 @@
+"use client"
+
+import { useEffect, useState, use } from "react"
+import { useRouter } from "next/navigation"
+import { FileText, Download, Trash2, Eye, ArrowLeft, Search } from "lucide-react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { UploadPdf } from "@/components/upload-pdf"
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { formatDistanceToNow } from "date-fns"
+import { fr } from "date-fns/locale"
+import Link from "next/link"
+
+type Note = {
+  id: string
+  title: string
+  filename: string
+  fileSize: number
+  mimeType: string
+  extractedText?: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+type Space = {
+  id: string
+  name: string
+  description?: string | null
+  color?: string | null
+  notes: Note[]
+}
+
+export default function SpacePage({ params }: { params: Promise<{ spaceId: string }> }) {
+  const { spaceId } = use(params)
+  const router = useRouter()
+  const [space, setSpace] = useState<Space | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [viewingNote, setViewingNote] = useState<Note | null>(null)
+
+  const fetchSpace = async () => {
+    try {
+      const response = await fetch(`/api/spaces/${spaceId}`)
+      if (response.ok) {
+        const data = await response.json()
+        setSpace(data)
+      } else if (response.status === 404) {
+        router.push("/dashboard")
+      }
+    } catch (error) {
+      console.error("Erreur lors du chargement du space:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchSpace()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spaceId])
+
+  const handleUploadComplete = () => {
+    fetchSpace()
+  }
+
+  const handleDelete = async () => {
+    if (!noteToDelete) return
+
+    setDeleting(true)
+    try {
+      const response = await fetch(`/api/spaces/${spaceId}/notes/${noteToDelete.id}`, {
+        method: "DELETE",
+      })
+
+      if (response.ok) {
+        setNoteToDelete(null)
+        fetchSpace()
+      }
+    } catch (error) {
+      console.error("Erreur lors de la suppression:", error)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const handleDownload = (note: Note) => {
+    const url = `/api/spaces/${spaceId}/notes/${note.id}`
+    const link = document.createElement("a")
+    link.href = url
+    link.download = note.filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
+  const filteredNotes = space?.notes.filter((note) => {
+    if (!searchQuery) return true
+    const query = searchQuery.toLowerCase()
+    return (
+      note.title.toLowerCase().includes(query) ||
+      note.filename.toLowerCase().includes(query) ||
+      note.extractedText?.toLowerCase().includes(query)
+    )
+  })
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <p className="text-muted-foreground">Chargement...</p>
+      </div>
+    )
+  }
+
+  if (!space) {
+    return null
+  }
+
+  // Si on visualise une note, afficher le visualiseur
+  if (viewingNote) {
+    return (
+      <div className="space-y-6">
+        {/* Header du visualiseur */}
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => setViewingNote(null)}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold">{viewingNote.title}</h1>
+            <p className="text-sm text-muted-foreground">{viewingNote.filename}</p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => handleDownload(viewingNote)}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Télécharger
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={() => setNoteToDelete(viewingNote)}
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            Supprimer
+          </Button>
+        </div>
+
+        {/* Visualiseur PDF */}
+        <div className="w-full h-[calc(100vh-12rem)] border rounded-lg overflow-hidden bg-muted/50">
+          <iframe
+            src={`/api/spaces/${spaceId}/notes/${viewingNote.id}`}
+            className="w-full h-full"
+            title={viewingNote.title}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/dashboard">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        </Button>
+        <div className="flex-1">
+          <div className="flex items-center gap-3">
+            <div
+              className="h-10 w-10 rounded-lg flex items-center justify-center"
+              style={{ backgroundColor: space.color || "#3b82f6" }}
+            >
+              <FileText className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold">{space.name}</h1>
+              {space.description && (
+                <p className="text-muted-foreground mt-1">{space.description}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Upload Section */}
+      <UploadPdf spaceId={spaceId} onUploadComplete={handleUploadComplete} />
+
+      {/* Search and Notes List */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Rechercher dans vos notes..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          <span className="text-sm text-muted-foreground whitespace-nowrap">
+            {filteredNotes?.length || 0} note{filteredNotes?.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+
+        {filteredNotes && filteredNotes.length === 0 ? (
+          <Card className="border-dashed">
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+              <p className="text-muted-foreground">
+                {searchQuery
+                  ? "Aucune note trouvée"
+                  : "Aucune note dans ce space"}
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4">
+            {filteredNotes?.map((note) => (
+              <Card key={note.id} className="hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-lg truncate">{note.title}</CardTitle>
+                      <CardDescription className="flex items-center gap-4 mt-2">
+                        <span>{note.filename}</span>
+                        <span>•</span>
+                        <span>{(note.fileSize / 1024 / 1024).toFixed(2)} MB</span>
+                        <span>•</span>
+                        <span>
+                          {formatDistanceToNow(new Date(note.createdAt), {
+                            addSuffix: true,
+                            locale: fr,
+                          })}
+                        </span>
+                      </CardDescription>
+                      {note.extractedText && searchQuery && (
+                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
+                          {note.extractedText.substring(0, 200)}...
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex gap-2 ml-4">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setViewingNote(note)}
+                        title="Visualiser"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDownload(note)}
+                        title="Télécharger"
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setNoteToDelete(note)}
+                        title="Supprimer"
+                      >
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!noteToDelete} onOpenChange={() => setNoteToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette note ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Êtes-vous sûr de vouloir supprimer &ldquo;{noteToDelete?.title}&rdquo; ? Cette action est
+              irréversible.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-red-500 hover:bg-red-600">
+              {deleting ? "Suppression..." : "Supprimer"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+    </div>
+  )
+}
+
