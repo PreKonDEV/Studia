@@ -79,7 +79,7 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <Separator />
-          <SidebarGroupLabel>Mes Spaces</SidebarGroupLabel>
+          <SidebarGroupLabel>Mes Espaces</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {loading ? (

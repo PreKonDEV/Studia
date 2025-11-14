@@ -136,18 +136,9 @@ export async function POST(
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Extraire le texte du PDF
+    // Désactiver l'extraction de texte temporairement pour éviter les erreurs
     let extractedText = '';
-    try {
-      // Utiliser dynamic import pour pdf-parse
-      const pdfParse = await import('pdf-parse');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const pdfData = await (pdfParse as any)(buffer);
-      extractedText = pdfData.text;
-    } catch (error) {
-      console.error('Erreur lors de l\'extraction du texte PDF:', error);
-      // Continuer même si l'extraction échoue
-    }
+    console.log('Sauvegarde du PDF sans extraction de texte pour éviter les conflits de dépendances');
 
     // Créer la note dans la base de données
     const note = await prisma.note.create({

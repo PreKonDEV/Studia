@@ -13,7 +13,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 bg-background">
           <div className="flex h-14 items-center gap-3 px-4">
             <SidebarTrigger className="size-9 [&>svg]:size-5" />
-            <span className="text-lg font-semibold">MySpace</span>
+            <span className="text-lg font-semibold">Mes Espace</span>
           </div>
           <Separator />
         </header>

@@ -88,13 +88,13 @@ export function CreateSpaceDialog({ onSpaceCreated, trigger }: CreateSpaceDialog
         {trigger || (
           <Button variant="outline" size="sm">
             <Plus className="mr-2 h-4 w-4" />
-            Nouveau Space
+            Nouvel Espace
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Créer un nouveau Space</DialogTitle>
+          <DialogTitle>Créer un nouvel Espace</DialogTitle>
           <DialogDescription>
             Les spaces vous permettent d&apos;organiser vos notes PDF par thème ou projet.
           </DialogDescription>

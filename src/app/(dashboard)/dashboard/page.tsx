@@ -59,7 +59,7 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Mes Spaces</h1>
+          <h1 className="text-3xl font-bold">Mes Espaces</h1>
           <p className="text-muted-foreground mt-1">
             Organisez vos notes PDF par thème ou projet
           </p>
