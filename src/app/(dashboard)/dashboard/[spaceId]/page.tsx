@@ -2,11 +2,13 @@
 
 import { useEffect, useState, use } from "react"
 import { useRouter } from "next/navigation"
-import { FileText, Download, Trash2, Eye, ArrowLeft, Search } from "lucide-react"
+import { FileText, Download, Trash2, Eye, ArrowLeft, Search, Share2 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { UploadPdf } from "@/components/upload-pdf"
+import { SpaceShare } from "@/components/space-share"
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -38,6 +40,8 @@ type Space = {
   description?: string | null
   color?: string | null
   notes: Note[]
+  isOwner: boolean
+  userRole: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER'
 }
 
 export default function SpacePage({ params }: { params: Promise<{ spaceId: string }> }) {
@@ -193,6 +197,27 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
             </div>
           </div>
         </div>
+        
+        {/* Bouton de partage */}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="gap-2">
+              <Share2 className="h-4 w-4" />
+              Partager
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Partager l'espace "{space.name}"</DialogTitle>
+            </DialogHeader>
+            <SpaceShare 
+              spaceId={spaceId}
+              spaceName={space.name}
+              isOwner={space.isOwner}
+              userRole={space.userRole}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Upload Section */}

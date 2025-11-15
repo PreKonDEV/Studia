@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Home, HelpCircle, Globe, RefreshCw, Crown, Sun, Moon, Folder } from "lucide-react"
+import { Home, HelpCircle, Globe, RefreshCw, Crown, Sun, Moon, Folder, Users } from "lucide-react"
 
 import {
   Sidebar,
@@ -29,6 +29,13 @@ type Space = {
   color?: string | null
   _count?: {
     notes: number
+  }
+  isOwner?: boolean
+  role?: string
+  owner?: {
+    email: string
+    firstName?: string
+    lastName?: string
   }
 }
 
@@ -86,26 +93,66 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <div className="px-2 py-1 text-sm text-muted-foreground">Chargement...</div>
                 </SidebarMenuItem>
-              ) : spaces.length === 0 ? (
-                <SidebarMenuItem>
-                  <div className="px-2 py-1 text-sm text-muted-foreground">Aucun space</div>
-                </SidebarMenuItem>
               ) : (
-                spaces.map((space) => (
-                  <SidebarMenuItem key={space.id}>
-                    <SidebarMenuButton asChild>
-                      <Link href={`/dashboard/${space.id}`} aria-label={`Ouvrir ${space.name}`}>
-                        <Folder style={{ color: space.color || undefined }} />
-                        <span>{space.name}</span>
-                        {space._count && space._count.notes > 0 && (
-                          <Badge variant="secondary" className="ml-auto text-xs">
-                            {space._count.notes}
-                          </Badge>
-                        )}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))
+                <>
+                  {/* Espaces possédés */}
+                  {spaces.filter(space => space.isOwner).map((space) => (
+                    <SidebarMenuItem key={space.id}>
+                      <SidebarMenuButton asChild>
+                        <Link href={`/dashboard/${space.id}`} aria-label={`Ouvrir ${space.name}`}>
+                          <Folder style={{ color: space.color || undefined }} />
+                          <span>{space.name}</span>
+                          {space._count && space._count.notes > 0 && (
+                            <Badge variant="secondary" className="ml-auto text-xs">
+                              {space._count.notes}
+                            </Badge>
+                          )}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+
+                  {/* Section des espaces partagés */}
+                  {spaces.filter(space => !space.isOwner).length > 0 && (
+                    <>
+                      <SidebarMenuItem>
+                        <div className="px-2 py-2">
+                          <div className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                            <Users className="h-3 w-3" />
+                            Partagés avec moi
+                          </div>
+                        </div>
+                      </SidebarMenuItem>
+                      {spaces.filter(space => !space.isOwner).map((space) => (
+                        <SidebarMenuItem key={space.id}>
+                          <SidebarMenuButton asChild>
+                            <Link href={`/dashboard/${space.id}`} aria-label={`Ouvrir ${space.name}`}>
+                              <Folder style={{ color: space.color || undefined }} />
+                              <span className="flex-1">{space.name}</span>
+                              <span className="text-xs text-muted-foreground">
+                                {space.role === 'ADMIN' ? 'Admin' : 
+                                 space.role === 'EDITOR' ? 'Éditeur' : 
+                                 'Visualiseur'}
+                              </span>
+                              {space._count && space._count.notes > 0 && (
+                                <Badge variant="secondary" className="text-xs">
+                                  {space._count.notes}
+                                </Badge>
+                              )}
+                            </Link>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </>
+                  )}
+
+                  {/* Message si aucun espace */}
+                  {spaces.length === 0 && (
+                    <SidebarMenuItem>
+                      <div className="px-2 py-1 text-sm text-muted-foreground">Aucun space</div>
+                    </SidebarMenuItem>
+                  )}
+                </>
               )}
 
               {/* New Space action */}

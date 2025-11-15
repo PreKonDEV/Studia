@@ -19,23 +19,27 @@ export async function GET(
       );
     }
 
-    // Vérifier que l'utilisateur possède ce space
-    const space = await prisma.space.findUnique({
-      where: { id: spaceId },
-      select: { userId: true },
+    // Vérifier que l'utilisateur a accès à ce space (propriétaire ou partage)
+    const space = await prisma.space.findFirst({
+      where: {
+        id: spaceId,
+        OR: [
+          { userId: user.id }, // Propriétaire
+          {
+            shares: {
+              some: {
+                userId: user.id, // Accès partagé
+              },
+            },
+          },
+        ],
+      },
     });
 
     if (!space) {
       return NextResponse.json(
-        { error: 'Space non trouvé' },
+        { error: 'Space non trouvé ou accès refusé' },
         { status: 404 }
-      );
-    }
-
-    if (space.userId !== user.id) {
-      return NextResponse.json(
-        { error: 'Non autorisé' },
-        { status: 403 }
       );
     }
 
@@ -83,23 +87,28 @@ export async function POST(
       );
     }
 
-    // Vérifier que l'utilisateur possède ce space
-    const space = await prisma.space.findUnique({
-      where: { id: spaceId },
-      select: { userId: true },
+    // Vérifier que l'utilisateur a accès à ce space et peut ajouter des notes
+    const space = await prisma.space.findFirst({
+      where: {
+        id: spaceId,
+        OR: [
+          { userId: user.id }, // Propriétaire
+          {
+            shares: {
+              some: {
+                userId: user.id,
+                role: { in: ['EDITOR', 'ADMIN'] }, // Seuls les éditeurs et admins peuvent ajouter des notes
+              },
+            },
+          },
+        ],
+      },
     });
 
     if (!space) {
       return NextResponse.json(
-        { error: 'Space non trouvé' },
+        { error: 'Space non trouvé ou permissions insuffisantes pour ajouter des notes' },
         { status: 404 }
-      );
-    }
-
-    if (space.userId !== user.id) {
-      return NextResponse.json(
-        { error: 'Non autorisé' },
-        { status: 403 }
       );
     }
 

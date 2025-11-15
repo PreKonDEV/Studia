@@ -22,7 +22,9 @@ model User {
   imageUrl  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  spaces    Space[]
+  spaces    Space[]  @relation("UserSpaces")
+  sharedSpaces SpaceShare[] @relation("SharedWithUser")
+  invitations  SpaceInvitation[] @relation("UserInvitations")
 }
 
 model Space {
@@ -31,12 +33,59 @@ model Space {
   description String?
   color       String?  @default("#3b82f6") // Couleur par défaut (bleu)
   userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User     @relation("UserSpaces", fields: [userId], references: [id], onDelete: Cascade)
   notes       Note[]
+  shares      SpaceShare[]
+  invitations SpaceInvitation[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([userId])
+}
+
+model SpaceShare {
+  id          String    @id @default(cuid())
+  spaceId     String
+  userId      String    // Utilisateur avec qui l'espace est partagé
+  role        ShareRole @default(VIEWER)
+  space       Space     @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user        User      @relation("SharedWithUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([spaceId, userId])
+  @@index([userId])
+  @@index([spaceId])
+}
+
+model SpaceInvitation {
+  id        String           @id @default(cuid())
+  spaceId   String
+  email     String           // Email de l'utilisateur invité
+  role      ShareRole        @default(VIEWER)
+  status    InvitationStatus @default(PENDING)
+  invitedBy String           // ID de l'utilisateur qui a envoyé l'invitation
+  space     Space            @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user      User             @relation("UserInvitations", fields: [invitedBy], references: [id], onDelete: Cascade)
+  token     String           @unique // Token unique pour l'invitation
+  expiresAt DateTime
+  createdAt DateTime         @default(now())
+
+  @@unique([spaceId, email])
+  @@index([email])
+  @@index([token])
+}
+
+enum ShareRole {
+  VIEWER    // Peut voir les fichiers
+  EDITOR    // Peut voir et ajouter/modifier des fichiers
+  ADMIN     // Peut voir, modifier et gérer les partages
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
 }
 
 model Note {

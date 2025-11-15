@@ -15,21 +15,74 @@ export async function GET() {
       );
     }
 
-    const spaces = await prisma.space.findMany({
-      where: {
-        userId: user.id,
-      },
-      include: {
-        _count: {
-          select: { notes: true },
+    const [ownedSpaces, sharedSpaces] = await Promise.all([
+      // Espaces possédés par l'utilisateur
+      prisma.space.findMany({
+        where: {
+          userId: user.id,
         },
-      },
-      orderBy: {
-        updatedAt: 'desc',
-      },
-    });
+        include: {
+          _count: {
+            select: { notes: true },
+          },
+        },
+        orderBy: {
+          updatedAt: 'desc',
+        },
+      }),
+      // Espaces partagés avec l'utilisateur
+      prisma.space.findMany({
+        where: {
+          shares: {
+            some: {
+              userId: user.id,
+            },
+          },
+        },
+        include: {
+          _count: {
+            select: { notes: true },
+          },
+          user: {
+            select: {
+              id: true,
+              email: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+          shares: {
+            where: {
+              userId: user.id,
+            },
+            select: {
+              role: true,
+            },
+          },
+        },
+        orderBy: {
+          updatedAt: 'desc',
+        },
+      }),
+    ]);
 
-    return NextResponse.json(spaces);
+    // Marquer les espaces avec leur statut de propriété
+    const formattedOwnedSpaces = ownedSpaces.map(space => ({
+      ...space,
+      isOwner: true,
+      role: 'OWNER' as const,
+    }));
+
+    const formattedSharedSpaces = sharedSpaces.map(space => ({
+      ...space,
+      isOwner: false,
+      role: space.shares[0]?.role || 'VIEWER',
+      owner: space.user,
+    }));
+
+    const allSpaces = [...formattedOwnedSpaces, ...formattedSharedSpaces];
+
+    return NextResponse.json(allSpaces);
   } catch (error) {
     console.error('Erreur lors de la récupération des spaces:', error);
     return NextResponse.json(

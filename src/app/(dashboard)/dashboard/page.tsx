@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Folder, Plus, Calendar, FileText } from "lucide-react"
+import { Folder, Plus, Calendar, FileText, Users, Crown } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { CreateSpaceDialog } from "@/components/create-space-dialog"
@@ -18,6 +18,13 @@ type Space = {
   updatedAt: string
   _count?: {
     notes: number
+  }
+  isOwner?: boolean
+  role?: string
+  owner?: {
+    email: string
+    firstName?: string
+    lastName?: string
   }
 }
 
@@ -95,17 +102,41 @@ export default function Dashboard() {
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
                       <div
-                        className="h-10 w-10 rounded-lg flex items-center justify-center"
+                        className="h-10 w-10 rounded-lg flex items-center justify-center relative"
                         style={{ backgroundColor: space.color || "#3b82f6" }}
                       >
                         <Folder className="h-5 w-5 text-white" />
+                        {/* Indicateur pour propriétaire */}
+                        {space.isOwner && (
+                          <Crown className="h-3 w-3 text-yellow-400 absolute -top-1 -right-1" />
+                        )}
+                        {/* Indicateur pour espace partagé */}
+                        {!space.isOwner && (
+                          <Users className="h-3 w-3 text-green-400 absolute -top-1 -right-1" />
+                        )}
                       </div>
                       <div>
-                        <CardTitle className="text-lg">{space.name}</CardTitle>
+                        <div className="flex items-center gap-2">
+                          <CardTitle className="text-lg">{space.name}</CardTitle>
+                          {/* Badge pour le rôle si ce n'est pas le propriétaire */}
+                          {!space.isOwner && space.role && (
+                            <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                              {space.role === 'ADMIN' ? 'Admin' : 
+                               space.role === 'EDITOR' ? 'Éditeur' : 
+                               'Visualiseur'}
+                            </span>
+                          )}
+                        </div>
                         {space.description && (
                           <CardDescription className="mt-1 line-clamp-2">
                             {space.description}
                           </CardDescription>
+                        )}
+                        {/* Afficher le propriétaire si ce n'est pas l'utilisateur actuel */}
+                        {!space.isOwner && space.owner && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Partagé par {space.owner.firstName || space.owner.email}
+                          </p>
                         )}
                       </div>
                     </div>
