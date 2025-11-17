@@ -78,6 +78,8 @@ export default function SpacePage({
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [viewingNote, setViewingNote] = useState<Note | null>(null);
+  const [deleteSpaceOpen, setDeleteSpaceOpen] = useState(false);
+  const [deletingSpace, setDeletingSpace] = useState(false);
 
   const fetchSpace = async () => {
     try {
@@ -124,6 +126,26 @@ export default function SpacePage({
       console.error("Erreur lors de la suppression:", error);
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleDeleteSpace = async () => {
+    setDeletingSpace(true);
+    try {
+      const res = await fetch(`/api/spaces/${spaceId}`, { method: "DELETE" });
+      if (res.ok) {
+        router.push("/dashboard");
+      } else {
+        console.error(
+          "Échec lors de la suppression de l'espace:",
+          await res.text()
+        );
+      }
+    } catch (err) {
+      console.error("Erreur lors de la suppression de l'espace:", err);
+    } finally {
+      setDeletingSpace(false);
+      setDeleteSpaceOpen(false);
     }
   };
 
@@ -245,25 +267,64 @@ export default function SpacePage({
               {space.subject}
             </span>
           )}
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="gap-2">
-                <Share2 className="h-4 w-4" />
-                Partager
+          <div className="flex items-center gap-2">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <Share2 className="h-4 w-4" />
+                  Partager
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Partager l'espace "{space.name}"</DialogTitle>
+                </DialogHeader>
+                <SpaceShare
+                  spaceId={spaceId}
+                  spaceName={space.name}
+                  isOwner={space.isOwner}
+                  userRole={space.userRole}
+                />
+              </DialogContent>
+            </Dialog>
+
+            <AlertDialog
+              open={deleteSpaceOpen}
+              onOpenChange={(open) => setDeleteSpaceOpen(open)}
+            >
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Supprimer cet espace ?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Cette action supprimera définitivement l'espace{" "}
+                    <strong>{space.name}</strong> et toutes les notes qu'il
+                    contient.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={deletingSpace}>
+                    Annuler
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDeleteSpace}
+                    disabled={deletingSpace}
+                    className="bg-red-500 hover:bg-red-600"
+                  >
+                    {deletingSpace ? "Suppression..." : "Supprimer l'espace"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+
+              <Button
+                variant="outline"
+                onClick={() => setDeleteSpaceOpen(true)}
+                className="gap-2"
+                title="Supprimer l'espace"
+              >
+                <Trash2 className="h-4 w-4 text-red-500" />
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Partager l'espace "{space.name}"</DialogTitle>
-              </DialogHeader>
-              <SpaceShare
-                spaceId={spaceId}
-                spaceName={space.name}
-                isOwner={space.isOwner}
-                userRole={space.userRole}
-              />
-            </DialogContent>
-          </Dialog>
+            </AlertDialog>
+          </div>
         </div>
       </div>
 
