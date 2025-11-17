@@ -1,15 +1,35 @@
-"use client"
+"use client";
 
-import { useEffect, useState, use } from "react"
-import { useRouter } from "next/navigation"
-import { FileText, Download, Trash2, Eye, ArrowLeft, Search, Share2 } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { UploadPdf } from "@/components/upload-pdf"
-import { SpaceShare } from "@/components/space-share"
-import { 
+import { useEffect, useState, use } from "react";
+import { useRouter } from "next/navigation";
+import {
+  FileText,
+  Download,
+  Trash2,
+  Eye,
+  ArrowLeft,
+  Search,
+  Share2,
+} from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { UploadPdf } from "@/components/upload-pdf";
+import { SpaceShare } from "@/components/space-share";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -18,117 +38,125 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { formatDistanceToNow } from "date-fns"
-import { fr } from "date-fns/locale"
-import Link from "next/link"
+} from "@/components/ui/alert-dialog";
+import { formatDistanceToNow } from "date-fns";
+import { fr } from "date-fns/locale";
+import Link from "next/link";
 
 type Note = {
-  id: string
-  title: string
-  filename: string
-  fileSize: number
-  mimeType: string
-  extractedText?: string | null
-  createdAt: string
-  updatedAt: string
-}
+  id: string;
+  title: string;
+  filename: string;
+  fileSize: number;
+  mimeType: string;
+  extractedText?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
 
 type Space = {
-  id: string
-  name: string
-  description?: string | null
-  color?: string | null
-  notes: Note[]
-  isOwner: boolean
-  userRole: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER'
-}
+  id: string;
+  name: string;
+  description?: string | null;
+  color?: string | null;
+  subject?: string | null;
+  notes: Note[];
+  isOwner: boolean;
+  userRole: "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
+};
 
-export default function SpacePage({ params }: { params: Promise<{ spaceId: string }> }) {
-  const { spaceId } = use(params)
-  const router = useRouter()
-  const [space, setSpace] = useState<Space | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null)
-  const [deleting, setDeleting] = useState(false)
-  const [viewingNote, setViewingNote] = useState<Note | null>(null)
+export default function SpacePage({
+  params,
+}: {
+  params: Promise<{ spaceId: string }>;
+}) {
+  const { spaceId } = use(params);
+  const router = useRouter();
+  const [space, setSpace] = useState<Space | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [viewingNote, setViewingNote] = useState<Note | null>(null);
 
   const fetchSpace = async () => {
     try {
-      const response = await fetch(`/api/spaces/${spaceId}`)
+      const response = await fetch(`/api/spaces/${spaceId}`);
       if (response.ok) {
-        const data = await response.json()
-        setSpace(data)
+        const data = await response.json();
+        setSpace(data);
       } else if (response.status === 404) {
-        router.push("/dashboard")
+        router.push("/dashboard");
       }
     } catch (error) {
-      console.error("Erreur lors du chargement du space:", error)
+      console.error("Erreur lors du chargement du space:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchSpace()
+    fetchSpace();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spaceId])
+  }, [spaceId]);
 
   const handleUploadComplete = () => {
-    fetchSpace()
-  }
+    fetchSpace();
+  };
 
   const handleDelete = async () => {
-    if (!noteToDelete) return
+    if (!noteToDelete) return;
 
-    setDeleting(true)
+    setDeleting(true);
     try {
-      const response = await fetch(`/api/spaces/${spaceId}/notes/${noteToDelete.id}`, {
-        method: "DELETE",
-      })
+      const response = await fetch(
+        `/api/spaces/${spaceId}/notes/${noteToDelete.id}`,
+        {
+          method: "DELETE",
+        }
+      );
 
       if (response.ok) {
-        setNoteToDelete(null)
-        fetchSpace()
+        setNoteToDelete(null);
+        fetchSpace();
       }
     } catch (error) {
-      console.error("Erreur lors de la suppression:", error)
+      console.error("Erreur lors de la suppression:", error);
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
   const handleDownload = (note: Note) => {
-    const url = `/api/spaces/${spaceId}/notes/${note.id}`
-    const link = document.createElement("a")
-    link.href = url
-    link.download = note.filename
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+    const url = `/api/spaces/${spaceId}/notes/${note.id}`;
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = note.filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const filteredNotes = space?.notes.filter((note) => {
-    if (!searchQuery) return true
-    const query = searchQuery.toLowerCase()
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
     return (
       note.title.toLowerCase().includes(query) ||
       note.filename.toLowerCase().includes(query) ||
       note.extractedText?.toLowerCase().includes(query)
-    )
-  })
+    );
+  });
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <p className="text-muted-foreground">Chargement...</p>
       </div>
-    )
+    );
   }
 
   if (!space) {
-    return null
+    return null;
   }
 
   // Si on visualise une note, afficher le visualiseur
@@ -137,17 +165,20 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
       <div className="space-y-6">
         {/* Header du visualiseur */}
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setViewingNote(null)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setViewingNote(null)}
+          >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex-1">
             <h1 className="text-2xl font-bold">{viewingNote.title}</h1>
-            <p className="text-sm text-muted-foreground">{viewingNote.filename}</p>
+            <p className="text-sm text-muted-foreground">
+              {viewingNote.filename}
+            </p>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => handleDownload(viewingNote)}
-          >
+          <Button variant="outline" onClick={() => handleDownload(viewingNote)}>
             <Download className="mr-2 h-4 w-4" />
             Télécharger
           </Button>
@@ -169,7 +200,7 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
           />
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -190,34 +221,50 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
               <FileText className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold">{space.name}</h1>
-              {space.description && (
-                <p className="text-muted-foreground mt-1">{space.description}</p>
-              )}
+              <div className="flex flex-col">
+                <div className="flex items-center gap-3">
+                  <h1 className="text-3xl font-bold">{space.name}</h1>
+                </div>
+                {space.description && (
+                  <p className="text-muted-foreground mt-1">
+                    {space.description}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
-        
-        {/* Bouton de partage */}
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline" className="gap-2">
-              <Share2 className="h-4 w-4" />
-              Partager
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Partager l'espace "{space.name}"</DialogTitle>
-            </DialogHeader>
-            <SpaceShare 
-              spaceId={spaceId}
-              spaceName={space.name}
-              isOwner={space.isOwner}
-              userRole={space.userRole}
-            />
-          </DialogContent>
-        </Dialog>
+
+        {/* Objet/matière au-dessus du bouton partager */}
+        <div className="flex flex-col items-end gap-3">
+          {space.subject && (
+            <span
+              className="inline-flex items-center rounded-md px-2 py-1 text-sm font-bold text-white"
+              style={{ backgroundColor: space.color || "#3b82f6" }}
+            >
+              {space.subject}
+            </span>
+          )}
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="gap-2">
+                <Share2 className="h-4 w-4" />
+                Partager
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Partager l'espace "{space.name}"</DialogTitle>
+              </DialogHeader>
+              <SpaceShare
+                spaceId={spaceId}
+                spaceName={space.name}
+                isOwner={space.isOwner}
+                userRole={space.userRole}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* Upload Section */}
@@ -236,7 +283,8 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
             />
           </div>
           <span className="text-sm text-muted-foreground whitespace-nowrap">
-            {filteredNotes?.length || 0} note{filteredNotes?.length !== 1 ? "s" : ""}
+            {filteredNotes?.length || 0} note
+            {filteredNotes?.length !== 1 ? "s" : ""}
           </span>
         </div>
 
@@ -258,11 +306,15 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex-1 min-w-0">
-                      <CardTitle className="text-lg truncate">{note.title}</CardTitle>
+                      <CardTitle className="text-lg truncate">
+                        {note.title}
+                      </CardTitle>
                       <CardDescription className="flex items-center gap-4 mt-2">
                         <span>{note.filename}</span>
                         <span>•</span>
-                        <span>{(note.fileSize / 1024 / 1024).toFixed(2)} MB</span>
+                        <span>
+                          {(note.fileSize / 1024 / 1024).toFixed(2)} MB
+                        </span>
                         <span>•</span>
                         <span>
                           {formatDistanceToNow(new Date(note.createdAt), {
@@ -312,25 +364,30 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
       </div>
 
       {/* Delete Confirmation Dialog */}
-      <AlertDialog open={!!noteToDelete} onOpenChange={() => setNoteToDelete(null)}>
+      <AlertDialog
+        open={!!noteToDelete}
+        onOpenChange={() => setNoteToDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Supprimer cette note ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Êtes-vous sûr de vouloir supprimer &ldquo;{noteToDelete?.title}&rdquo; ? Cette action est
-              irréversible.
+              Êtes-vous sûr de vouloir supprimer &ldquo;{noteToDelete?.title}
+              &rdquo; ? Cette action est irréversible.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-red-500 hover:bg-red-600">
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleting}
+              className="bg-red-500 hover:bg-red-600"
+            >
               {deleting ? "Suppression..." : "Supprimer"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
     </div>
-  )
+  );
 }
-

@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, description, color } = body;
+    const { name, description, color,subject } = body;
 
     if (!name || name.trim() === '') {
       return NextResponse.json(
@@ -119,6 +119,7 @@ export async function POST(request: NextRequest) {
         name: name.trim(),
         description: description?.trim() || null,
         color: color || '#3b82f6',
+        subject: subject,
         userId: user.id,
       },
     });

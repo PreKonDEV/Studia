@@ -32,6 +32,7 @@ model Space {
   name        String
   description String?
   color       String?  @default("#3b82f6") // Couleur par défaut (bleu)
+  subject     String?  // thème ou matière
   userId      String
   user        User     @relation("UserSpaces", fields: [userId], references: [id], onDelete: Cascade)
   notes       Note[]

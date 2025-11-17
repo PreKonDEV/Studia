@@ -15,6 +15,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface CreateSpaceDialogProps {
   onSpaceCreated?: () => void;
@@ -30,11 +37,28 @@ const COLORS = [
   { name: "Rose", value: "#ec4899" },
 ]
 
+const MATIERE = [
+  { name: "Mathématiques", value: "Mathématiques" },
+  { name: "Français", value: "Français" },
+  { name: "Anglais", value: "Anglais" },
+  { name: "Histoire", value: "Histoire" },
+  { name: "Géographie", value: "Géographie" },
+  { name: "Physique-Chimie", value: "Physique-Chimie" },
+  { name: "Biologie", value: "Biologie" },
+  { name: "Éducation Physique et Sportive", value: "Éducation Physique et Sportive" },
+  { name: "Arts Plastiques", value: "Arts Plastiques" },
+  { name: "Musique", value: "Musique" },
+  { name: "Informatique", value: "Informatique" },
+]
+
 export function CreateSpaceDialog({ onSpaceCreated, trigger }: CreateSpaceDialogProps) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
+  const [subject, setSubject] = useState(MATIERE[0].value)
+  const [customSubject, setCustomSubject] = useState("")
+  const [showCustomSubject, setShowCustomSubject] = useState(false)
   const [color, setColor] = useState(COLORS[0].value)
   const [error, setError] = useState("")
 
@@ -45,6 +69,13 @@ export function CreateSpaceDialog({ onSpaceCreated, trigger }: CreateSpaceDialog
     if (!name.trim()) {
       setError("Le nom du space est requis")
       return
+    }
+
+    const finalSubject = subject === "custom" ? customSubject.trim() : subject;
+
+    if (!finalSubject) {
+        setError("La matière est requise");
+        return;
     }
 
     setLoading(true)
@@ -59,6 +90,7 @@ export function CreateSpaceDialog({ onSpaceCreated, trigger }: CreateSpaceDialog
           name: name.trim(),
           description: description.trim() || undefined,
           color,
+          subject: finalSubject,
         }),
       })
 
@@ -71,6 +103,9 @@ export function CreateSpaceDialog({ onSpaceCreated, trigger }: CreateSpaceDialog
       setName("")
       setDescription("")
       setColor(COLORS[0].value)
+      setSubject(MATIERE[0].value)
+      setShowCustomSubject(false)
+      setCustomSubject("")
       setOpen(false)
 
       // Notifier le parent
@@ -124,6 +159,47 @@ export function CreateSpaceDialog({ onSpaceCreated, trigger }: CreateSpaceDialog
                 disabled={loading}
               />
             </div>
+            <div className="grid gap-2">
+              <Label htmlFor="subject">Matière</Label>
+              <Select
+                onValueChange={(value) => {
+                  if (value === "custom") {
+                    setShowCustomSubject(true)
+                    setSubject("custom")
+                  } else {
+                    setShowCustomSubject(false)
+                    setSubject(value)
+                  }
+                }}
+                defaultValue={subject}
+                disabled={loading}
+              >
+                <SelectTrigger id="subject">
+                  <SelectValue placeholder="Sélectionner une matière" />
+                </SelectTrigger>
+                <SelectContent>
+                  {MATIERE.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value="custom">Autre (personnalisé)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {showCustomSubject && (
+              <div className="grid gap-2">
+                <Label htmlFor="custom-subject">Thème personnalisée</Label>
+                <Input
+                  id="custom-subject"
+                  value={customSubject}
+                  onChange={(e) => setCustomSubject(e.target.value)}
+                  placeholder="Ex: Notes personnelles"
+                  maxLength={100}
+                  disabled={loading}
+                />
+              </div>
+            )}
             <div className="grid gap-2">
               <Label>Couleur</Label>
               <div className="flex gap-2">
