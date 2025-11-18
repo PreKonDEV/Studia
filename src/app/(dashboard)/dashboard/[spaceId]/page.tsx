@@ -277,7 +277,7 @@ export default function SpacePage({
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Partager l'espace "{space.name}"</DialogTitle>
+                  <DialogTitle>Partager l&apos;espace &quot;{space.name}&quot;</DialogTitle>
                 </DialogHeader>
                 <SpaceShare
                   spaceId={spaceId}
@@ -296,8 +296,8 @@ export default function SpacePage({
                 <AlertDialogHeader>
                   <AlertDialogTitle>Supprimer cet espace ?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Cette action supprimera définitivement l'espace{" "}
-                    <strong>{space.name}</strong> et toutes les notes qu'il
+                    Cette action supprimera définitivement l&apos;espace{" "}
+                    <strong>{space.name}</strong> et toutes les notes qu&apos;il
                     contient.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
