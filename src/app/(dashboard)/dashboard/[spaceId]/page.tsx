@@ -10,6 +10,8 @@ import {
   ArrowLeft,
   Search,
   Share2,
+  Sparkles,
+  Loader2,
 } from "lucide-react";
 import {
   Card,
@@ -29,6 +31,8 @@ import {
 } from "@/components/ui/dialog";
 import { AddNoteDialog } from "@/components/add-note-dialog";
 import { SpaceShare } from "@/components/space-share";
+import { MarkdownNoteViewer } from "@/components/markdown-note-viewer";
+import { PdfViewerModal } from "@/components/pdf-viewer-modal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,6 +55,7 @@ type Note = {
   fileSize: number;
   mimeType: string;
   extractedText?: string | null;
+  generatedNotes?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -81,6 +86,7 @@ export default function SpacePage({
   const [viewingNote, setViewingNote] = useState<Note | null>(null);
   const [deleteSpaceOpen, setDeleteSpaceOpen] = useState(false);
   const [deletingSpace, setDeletingSpace] = useState(false);
+  const [loadingNoteDetails, setLoadingNoteDetails] = useState(false);
 
   const fetchSpace = async () => {
     try {
@@ -159,6 +165,34 @@ export default function SpacePage({
     }
   };
 
+  const handleViewNote = async (note: Note) => {
+    // Si la note a potentiellement des notes générées, recharger les détails complets
+    if (note.generatedNotes !== undefined && note.generatedNotes !== null) {
+      console.log('Note a déjà generatedNotes, affichage direct');
+      setViewingNote(note);
+    } else {
+      // Recharger les détails complets de la note
+      console.log('Rechargement des détails complets de la note...');
+      setLoadingNoteDetails(true);
+      try {
+        const response = await fetch(`/api/spaces/${spaceId}/notes/${note.id}/details`);
+        if (response.ok) {
+          const fullNote = await response.json();
+          console.log('Note complète chargée, a generatedNotes?', !!fullNote.generatedNotes);
+          setViewingNote(fullNote);
+        } else {
+          // Fallback: afficher la note telle quelle
+          setViewingNote(note);
+        }
+      } catch (error) {
+        console.error('Erreur chargement détails:', error);
+        setViewingNote(note);
+      } finally {
+        setLoadingNoteDetails(false);
+      }
+    }
+  };
+
   const handleDownload = (note: Note) => {
     const url = `/api/spaces/${spaceId}/notes/${note.id}`;
     const link = document.createElement("a");
@@ -193,6 +227,53 @@ export default function SpacePage({
 
   // Si on visualise une note, afficher le visualiseur
   if (viewingNote) {
+    // Si la note a du markdown généré, l'afficher; sinon afficher le PDF
+    if (viewingNote.generatedNotes) {
+      return (
+        <div className="space-y-6">
+          {/* Header du visualiseur */}
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewingNote(null)}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold">{viewingNote.title}</h1>
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Sparkles className="h-3 w-3" />
+                Notes générées par l'IA
+              </p>
+            </div>
+            <PdfViewerModal
+              noteId={viewingNote.id}
+              spaceId={spaceId}
+              noteTitle={viewingNote.title}
+            />
+            <Button variant="outline" onClick={() => handleDownload(viewingNote)}>
+              <Download className="mr-2 h-4 w-4" />
+              Télécharger PDF
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => setNoteToDelete(viewingNote)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Supprimer
+            </Button>
+          </div>
+
+          {/* Visualiseur Markdown */}
+          <Card className="p-6">
+            <MarkdownNoteViewer content={viewingNote.generatedNotes} />
+          </Card>
+        </div>
+      );
+    }
+
+    // Affichage PDF par défaut
     return (
       <div className="space-y-6">
         {/* Header du visualiseur */}
@@ -382,8 +463,14 @@ export default function SpacePage({
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex-1 min-w-0">
-                      <CardTitle className="text-lg truncate">
+                      <CardTitle className="text-lg truncate flex items-center gap-2">
                         {note.title}
+                        {note.generatedNotes && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300">
+                            <Sparkles className="h-3 w-3" />
+                            Notes IA
+                          </span>
+                        )}
                       </CardTitle>
                       <CardDescription className="flex items-center gap-4 mt-2">
                         <span>{note.filename}</span>
@@ -409,10 +496,15 @@ export default function SpacePage({
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => setViewingNote(note)}
+                        onClick={() => handleViewNote(note)}
+                        disabled={loadingNoteDetails}
                         title="Visualiser"
                       >
-                        <Eye className="h-4 w-4" />
+                        {loadingNoteDetails ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </Button>
                       <Button
                         variant="ghost"

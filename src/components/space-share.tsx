@@ -28,6 +28,7 @@ interface InvitationData {
   email: string
   role: 'VIEWER' | 'EDITOR' | 'ADMIN'
   expiresAt: string
+  token: string
 }
 
 interface SpaceShareProps {
@@ -303,9 +304,9 @@ export function SpaceShare({ spaceId, spaceName, isOwner, userRole }: SpaceShare
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => copyInviteLink(invitation.id)}
+                    onClick={() => copyInviteLink(invitation.token)}
                   >
-                    {copiedLink === invitation.id ? (
+                    {copiedLink === invitation.token ? (
                       <>
                         <Check className="h-4 w-4 mr-1" />
                         Copié

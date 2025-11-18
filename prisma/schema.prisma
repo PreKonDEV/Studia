@@ -90,17 +90,18 @@ enum InvitationStatus {
 }
 
 model Note {
-  id           String   @id @default(cuid())
-  title        String
-  filename     String
-  pdfData      Bytes    // Stockage du fichier PDF
-  fileSize     Int      // Taille en bytes
-  mimeType     String   @default("application/pdf")
-  extractedText String? @db.Text // Texte extrait pour indexation et recherche
-  spaceId      String
-  space        Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String   @id @default(cuid())
+  title           String
+  filename        String
+  pdfData         Bytes    // Stockage du fichier PDF
+  fileSize        Int      // Taille en bytes
+  mimeType        String   @default("application/pdf")
+  extractedText   String?  @db.Text // Texte extrait pour indexation et recherche
+  generatedNotes  String?  @db.Text // Notes générées par l'IA en markdown
+  spaceId         String
+  space           Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([spaceId])
 }
