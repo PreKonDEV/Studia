@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { ensureUser } from '@/lib/ensure-user';
-import { YoutubeTranscript } from 'youtube-transcript';
 
 // POST /api/spaces/[spaceId]/youtube - Import YouTube video transcript
 export async function POST(
@@ -94,8 +93,49 @@ export async function POST(
     let transcriptData;
     try {
       console.log('Fetching transcript for video ID:', videoId);
-      transcriptData = await YoutubeTranscript.fetchTranscript(videoId);
-      console.log('Transcript fetched successfully, entries:', transcriptData.length);
+      
+      // Vérifier que la clé API est configurée
+      const apiKey = process.env.YOUTUBE_TRANSCRIPT_API_KEY;
+      if (!apiKey) {
+        throw new Error('YOUTUBE_TRANSCRIPT_API_KEY is not configured');
+      }
+      
+      // Appel à l'API YouTube Transcript
+      const response = await fetch('https://www.youtube-transcript.io/api/transcripts', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Basic ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          ids: [videoId],
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error:', response.status, errorText);
+        throw new Error(`API returned ${response.status}: ${errorText}`);
+      }
+
+      const apiResponse = await response.json();
+      console.log('API Response:', apiResponse);
+
+      // L'API retourne un tableau de résultats
+      if (!apiResponse || !Array.isArray(apiResponse) || apiResponse.length === 0) {
+        throw new Error('No transcript data returned from API');
+      }
+
+      const videoData = apiResponse[0];
+      
+      // Vérifier si la vidéo a une erreur
+      if (videoData.error) {
+        throw new Error(videoData.error);
+      }
+
+      // L'API retourne le texte complet dans la propriété 'text'
+      transcriptData = videoData.text || '';
+      console.log('Transcript fetched successfully, length:', transcriptData.length);
     } catch (error) {
       console.error('Erreur lors de la récupération de la transcription:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
@@ -108,10 +148,8 @@ export async function POST(
       );
     }
 
-    // Formater la transcription en texte
-    const transcriptText = transcriptData
-      .map((entry: { text: string }) => entry.text)
-      .join(' ');
+    // Le texte de transcription est déjà formaté
+    const transcriptText = transcriptData;
 
     if (!transcriptText.trim()) {
       return NextResponse.json(
