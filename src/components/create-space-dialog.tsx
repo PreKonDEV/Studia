@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { refreshSpaces } from "@/hooks/use-spaces"
 
 interface CreateSpaceDialogProps {
   onSpaceCreated?: () => void;
@@ -108,7 +109,10 @@ export function CreateSpaceDialog({ onSpaceCreated, trigger }: CreateSpaceDialog
       setCustomSubject("")
       setOpen(false)
 
-      // Notifier le parent
+      // Rafraîchir la liste des espaces dans la sidebar
+      refreshSpaces()
+      
+      // Notifier le parent (pour compatibilité)
       onSpaceCreated?.()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur serveur")

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import { Home, HelpCircle, Globe, RefreshCw, Crown, Sun, Moon, Folder, Users } from "lucide-react"
 
 import {
@@ -22,22 +21,7 @@ import { SignedOut, UserButton, useUser } from "@clerk/nextjs"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { CreateSpaceDialog } from "@/components/create-space-dialog"
-
-type Space = {
-  id: string
-  name: string
-  color?: string | null
-  _count?: {
-    notes: number
-  }
-  isOwner?: boolean
-  role?: string
-  owner?: {
-    email: string
-    firstName?: string
-    lastName?: string
-  }
-}
+import { useSpaces } from "@/hooks/use-spaces"
 
 export function AppSidebar() {
   const { user } = useUser()
@@ -48,29 +32,10 @@ export function AppSidebar() {
   const credits = 500
   const role = "Tester"
 
-  const [spaces, setSpaces] = useState<Space[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const fetchSpaces = async () => {
-    try {
-      const response = await fetch("/api/spaces")
-      if (response.ok) {
-        const data = await response.json()
-        setSpaces(data)
-      }
-    } catch (error) {
-      console.error("Erreur lors du chargement des spaces:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchSpaces()
-  }, [])
+  const { spaces, loading, refreshSpaces } = useSpaces()
 
   const handleSpaceCreated = () => {
-    fetchSpaces()
+    refreshSpaces()
   }
 
   return (

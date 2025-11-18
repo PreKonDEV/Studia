@@ -42,6 +42,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import Link from "next/link";
+import { refreshSpaces } from "@/hooks/use-spaces";
 
 type Note = {
   id: string;
@@ -104,6 +105,8 @@ export default function SpacePage({
 
   const handleUploadComplete = () => {
     fetchSpace();
+    // Refresh sidebar to update note count
+    refreshSpaces();
   };
 
   const handleDelete = async () => {
@@ -121,6 +124,8 @@ export default function SpacePage({
       if (response.ok) {
         setNoteToDelete(null);
         fetchSpace();
+        // Refresh sidebar to update note count
+        refreshSpaces();
       }
     } catch (error) {
       console.error("Erreur lors de la suppression:", error);
@@ -134,7 +139,12 @@ export default function SpacePage({
     try {
       const res = await fetch(`/api/spaces/${spaceId}`, { method: "DELETE" });
       if (res.ok) {
-        router.push("/dashboard");
+        // Refresh the sidebar spaces list before navigating
+        refreshSpaces();
+        // Navigate to dashboard after a brief delay to ensure state updates
+        setTimeout(() => {
+          router.push("/dashboard");
+        }, 100);
       } else {
         console.error(
           "Échec lors de la suppression de l'espace:",
