@@ -27,7 +27,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { UploadPdf } from "@/components/upload-pdf";
+import { AddNoteDialog } from "@/components/add-note-dialog";
 import { SpaceShare } from "@/components/space-share";
 import {
   AlertDialog,
@@ -338,8 +338,13 @@ export default function SpacePage({
         </div>
       </div>
 
-      {/* Upload Section */}
-      <UploadPdf spaceId={spaceId} onUploadComplete={handleUploadComplete} />
+      {/* Add Note Section */}
+      <div className="flex justify-center">
+        <AddNoteDialog
+          spaceId={spaceId}
+          onUploadComplete={handleUploadComplete}
+        />
+      </div>
 
       {/* Search and Notes List */}
       <div className="space-y-4">
