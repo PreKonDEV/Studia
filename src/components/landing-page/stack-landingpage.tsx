@@ -66,7 +66,7 @@ const technologies: Technology[] = [
     icon: Database,
   },
   {
-    name: "OpenAI GPT-4",
+    name: "Claude AI (Anthropic)",
     category: "AI/ML",
     description:
       "IA générative avancée pour l'analyse et la génération de contenu.",

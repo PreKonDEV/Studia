@@ -1,7 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Home, HelpCircle, Globe, RefreshCw, Crown, Sun, Moon, Folder } from "lucide-react"
+import { Home, HelpCircle, Globe, RefreshCw, Crown, Sun, Moon, Folder, Users } from "lucide-react"
 
 import {
   Sidebar,
@@ -22,15 +21,7 @@ import { SignedOut, UserButton, useUser } from "@clerk/nextjs"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { CreateSpaceDialog } from "@/components/create-space-dialog"
-
-type Space = {
-  id: string
-  name: string
-  color?: string | null
-  _count?: {
-    notes: number
-  }
-}
+import { useSpaces } from "@/hooks/use-spaces"
 
 export function AppSidebar() {
   const { user } = useUser()
@@ -41,29 +32,10 @@ export function AppSidebar() {
   const credits = 500
   const role = "Tester"
 
-  const [spaces, setSpaces] = useState<Space[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const fetchSpaces = async () => {
-    try {
-      const response = await fetch("/api/spaces")
-      if (response.ok) {
-        const data = await response.json()
-        setSpaces(data)
-      }
-    } catch (error) {
-      console.error("Erreur lors du chargement des spaces:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchSpaces()
-  }, [])
+  const { spaces, loading, refreshSpaces } = useSpaces()
 
   const handleSpaceCreated = () => {
-    fetchSpaces()
+    refreshSpaces()
   }
 
   return (
@@ -79,33 +51,73 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <Separator />
-          <SidebarGroupLabel>Mes Spaces</SidebarGroupLabel>
+          <SidebarGroupLabel>Mes Espaces</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {loading ? (
                 <SidebarMenuItem>
                   <div className="px-2 py-1 text-sm text-muted-foreground">Chargement...</div>
                 </SidebarMenuItem>
-              ) : spaces.length === 0 ? (
-                <SidebarMenuItem>
-                  <div className="px-2 py-1 text-sm text-muted-foreground">Aucun space</div>
-                </SidebarMenuItem>
               ) : (
-                spaces.map((space) => (
-                  <SidebarMenuItem key={space.id}>
-                    <SidebarMenuButton asChild>
-                      <Link href={`/dashboard/${space.id}`} aria-label={`Ouvrir ${space.name}`}>
-                        <Folder style={{ color: space.color || undefined }} />
-                        <span>{space.name}</span>
-                        {space._count && space._count.notes > 0 && (
-                          <Badge variant="secondary" className="ml-auto text-xs">
-                            {space._count.notes}
-                          </Badge>
-                        )}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))
+                <>
+                  {/* Espaces possédés */}
+                  {spaces.filter(space => space.isOwner).map((space) => (
+                    <SidebarMenuItem key={space.id}>
+                      <SidebarMenuButton asChild>
+                        <Link href={`/dashboard/${space.id}`} aria-label={`Ouvrir ${space.name}`}>
+                          <Folder style={{ color: space.color || undefined }} />
+                          <span>{space.name}</span>
+                          {space._count && space._count.notes > 0 && (
+                            <Badge variant="secondary" className="ml-auto text-xs">
+                              {space._count.notes}
+                            </Badge>
+                          )}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+
+                  {/* Section des espaces partagés */}
+                  {spaces.filter(space => !space.isOwner).length > 0 && (
+                    <>
+                      <SidebarMenuItem>
+                        <div className="px-2 py-2">
+                          <div className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                            <Users className="h-3 w-3" />
+                            Partagés avec moi
+                          </div>
+                        </div>
+                      </SidebarMenuItem>
+                      {spaces.filter(space => !space.isOwner).map((space) => (
+                        <SidebarMenuItem key={space.id}>
+                          <SidebarMenuButton asChild>
+                            <Link href={`/dashboard/${space.id}`} aria-label={`Ouvrir ${space.name}`}>
+                              <Folder style={{ color: space.color || undefined }} />
+                              <span className="flex-1">{space.name}</span>
+                              <span className="text-xs text-muted-foreground">
+                                {space.role === 'ADMIN' ? 'Admin' : 
+                                 space.role === 'EDITOR' ? 'Éditeur' : 
+                                 'Visualiseur'}
+                              </span>
+                              {space._count && space._count.notes > 0 && (
+                                <Badge variant="secondary" className="text-xs">
+                                  {space._count.notes}
+                                </Badge>
+                              )}
+                            </Link>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </>
+                  )}
+
+                  {/* Message si aucun espace */}
+                  {spaces.length === 0 && (
+                    <SidebarMenuItem>
+                      <div className="px-2 py-1 text-sm text-muted-foreground">Aucun space</div>
+                    </SidebarMenuItem>
+                  )}
+                </>
               )}
 
               {/* New Space action */}

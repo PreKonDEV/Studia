@@ -1,13 +1,39 @@
-"use client"
+"use client";
 
-import { useEffect, useState, use } from "react"
-import { useRouter } from "next/navigation"
-import { FileText, Download, Trash2, Eye, ArrowLeft, Search } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { UploadPdf } from "@/components/upload-pdf"
-import { 
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  FileText,
+  Download,
+  Trash2,
+  Eye,
+  ArrowLeft,
+  Search,
+  Share2,
+  Sparkles,
+  Loader2,
+} from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { AddNoteDialog } from "@/components/add-note-dialog";
+import { SpaceShare } from "@/components/space-share";
+import { MarkdownNoteViewer } from "@/components/markdown-note-viewer";
+import { PdfViewerModal } from "@/components/pdf-viewer-modal";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -16,134 +42,256 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { formatDistanceToNow } from "date-fns"
-import { fr } from "date-fns/locale"
-import Link from "next/link"
+} from "@/components/ui/alert-dialog";
+import { formatDistanceToNow } from "date-fns";
+import { fr } from "date-fns/locale";
+import Link from "next/link";
+import { refreshSpaces } from "@/hooks/use-spaces";
 
 type Note = {
-  id: string
-  title: string
-  filename: string
-  fileSize: number
-  mimeType: string
-  extractedText?: string | null
-  createdAt: string
-  updatedAt: string
-}
+  id: string;
+  title: string;
+  filename: string;
+  fileSize: number;
+  mimeType: string;
+  extractedText?: string | null;
+  generatedNotes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
 
 type Space = {
-  id: string
-  name: string
-  description?: string | null
-  color?: string | null
-  notes: Note[]
-}
+  id: string;
+  name: string;
+  description?: string | null;
+  color?: string | null;
+  subject?: string | null;
+  notes: Note[];
+  isOwner: boolean;
+  userRole: "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
+};
 
-export default function SpacePage({ params }: { params: Promise<{ spaceId: string }> }) {
-  const { spaceId } = use(params)
-  const router = useRouter()
-  const [space, setSpace] = useState<Space | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null)
-  const [deleting, setDeleting] = useState(false)
-  const [viewingNote, setViewingNote] = useState<Note | null>(null)
+export default function SpacePage({
+  params,
+}: {
+  params: Promise<{ spaceId: string }>;
+}) {
+  const { spaceId } = React.use(params);
+  const router = useRouter();
+  const [space, setSpace] = useState<Space | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [viewingNote, setViewingNote] = useState<Note | null>(null);
+  const [deleteSpaceOpen, setDeleteSpaceOpen] = useState(false);
+  const [deletingSpace, setDeletingSpace] = useState(false);
+  const [loadingNoteDetails, setLoadingNoteDetails] = useState(false);
 
   const fetchSpace = async () => {
     try {
-      const response = await fetch(`/api/spaces/${spaceId}`)
+      const response = await fetch(`/api/spaces/${spaceId}`);
       if (response.ok) {
-        const data = await response.json()
-        setSpace(data)
+        const data = await response.json();
+        setSpace(data);
       } else if (response.status === 404) {
-        router.push("/dashboard")
+        router.push("/dashboard");
       }
     } catch (error) {
-      console.error("Erreur lors du chargement du space:", error)
+      console.error("Erreur lors du chargement du space:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchSpace()
+    fetchSpace();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spaceId])
+  }, [spaceId]);
 
   const handleUploadComplete = () => {
-    fetchSpace()
-  }
+    fetchSpace();
+    // Refresh sidebar to update note count
+    refreshSpaces();
+  };
 
   const handleDelete = async () => {
-    if (!noteToDelete) return
+    if (!noteToDelete) return;
 
-    setDeleting(true)
+    setDeleting(true);
     try {
-      const response = await fetch(`/api/spaces/${spaceId}/notes/${noteToDelete.id}`, {
-        method: "DELETE",
-      })
+      const response = await fetch(
+        `/api/spaces/${spaceId}/notes/${noteToDelete.id}`,
+        {
+          method: "DELETE",
+        }
+      );
 
       if (response.ok) {
-        setNoteToDelete(null)
-        fetchSpace()
+        setNoteToDelete(null);
+        fetchSpace();
+        // Refresh sidebar to update note count
+        refreshSpaces();
       }
     } catch (error) {
-      console.error("Erreur lors de la suppression:", error)
+      console.error("Erreur lors de la suppression:", error);
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
+
+  const handleDeleteSpace = async () => {
+    setDeletingSpace(true);
+    try {
+      const res = await fetch(`/api/spaces/${spaceId}`, { method: "DELETE" });
+      if (res.ok) {
+        // Refresh the sidebar spaces list before navigating
+        refreshSpaces();
+        // Navigate to dashboard after a brief delay to ensure state updates
+        setTimeout(() => {
+          router.push("/dashboard");
+        }, 100);
+      } else {
+        console.error(
+          "Échec lors de la suppression de l'espace:",
+          await res.text()
+        );
+      }
+    } catch (err) {
+      console.error("Erreur lors de la suppression de l'espace:", err);
+    } finally {
+      setDeletingSpace(false);
+      setDeleteSpaceOpen(false);
+    }
+  };
+
+  const handleViewNote = async (note: Note) => {
+    // Si la note a potentiellement des notes générées, recharger les détails complets
+    if (note.generatedNotes !== undefined && note.generatedNotes !== null) {
+      console.log('Note a déjà generatedNotes, affichage direct');
+      setViewingNote(note);
+    } else {
+      // Recharger les détails complets de la note
+      console.log('Rechargement des détails complets de la note...');
+      setLoadingNoteDetails(true);
+      try {
+        const response = await fetch(`/api/spaces/${spaceId}/notes/${note.id}/details`);
+        if (response.ok) {
+          const fullNote = await response.json();
+          console.log('Note complète chargée, a generatedNotes?', !!fullNote.generatedNotes);
+          setViewingNote(fullNote);
+        } else {
+          // Fallback: afficher la note telle quelle
+          setViewingNote(note);
+        }
+      } catch (error) {
+        console.error('Erreur chargement détails:', error);
+        setViewingNote(note);
+      } finally {
+        setLoadingNoteDetails(false);
+      }
+    }
+  };
 
   const handleDownload = (note: Note) => {
-    const url = `/api/spaces/${spaceId}/notes/${note.id}`
-    const link = document.createElement("a")
-    link.href = url
-    link.download = note.filename
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+    const url = `/api/spaces/${spaceId}/notes/${note.id}`;
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = note.filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const filteredNotes = space?.notes.filter((note) => {
-    if (!searchQuery) return true
-    const query = searchQuery.toLowerCase()
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
     return (
       note.title.toLowerCase().includes(query) ||
       note.filename.toLowerCase().includes(query) ||
       note.extractedText?.toLowerCase().includes(query)
-    )
-  })
+    );
+  });
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <p className="text-muted-foreground">Chargement...</p>
       </div>
-    )
+    );
   }
 
   if (!space) {
-    return null
+    return null;
   }
 
   // Si on visualise une note, afficher le visualiseur
   if (viewingNote) {
+    // Si la note a du markdown généré, l'afficher; sinon afficher le PDF
+    if (viewingNote.generatedNotes) {
+      return (
+        <div className="space-y-6">
+          {/* Header du visualiseur */}
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewingNote(null)}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold">{viewingNote.title}</h1>
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Sparkles className="h-3 w-3" />
+                Notes générées par l'IA
+              </p>
+            </div>
+            <PdfViewerModal
+              noteId={viewingNote.id}
+              spaceId={spaceId}
+              noteTitle={viewingNote.title}
+            />
+            <Button variant="outline" onClick={() => handleDownload(viewingNote)}>
+              <Download className="mr-2 h-4 w-4" />
+              Télécharger PDF
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => setNoteToDelete(viewingNote)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Supprimer
+            </Button>
+          </div>
+
+          {/* Visualiseur Markdown */}
+          <Card className="p-6">
+            <MarkdownNoteViewer content={viewingNote.generatedNotes} />
+          </Card>
+        </div>
+      );
+    }
+
+    // Affichage PDF par défaut
     return (
       <div className="space-y-6">
         {/* Header du visualiseur */}
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setViewingNote(null)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setViewingNote(null)}
+          >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex-1">
             <h1 className="text-2xl font-bold">{viewingNote.title}</h1>
-            <p className="text-sm text-muted-foreground">{viewingNote.filename}</p>
+            <p className="text-sm text-muted-foreground">
+              {viewingNote.filename}
+            </p>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => handleDownload(viewingNote)}
-          >
+          <Button variant="outline" onClick={() => handleDownload(viewingNote)}>
             <Download className="mr-2 h-4 w-4" />
             Télécharger
           </Button>
@@ -165,7 +313,7 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
           />
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -186,17 +334,98 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
               <FileText className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold">{space.name}</h1>
-              {space.description && (
-                <p className="text-muted-foreground mt-1">{space.description}</p>
-              )}
+              <div className="flex flex-col">
+                <div className="flex items-center gap-3">
+                  <h1 className="text-3xl font-bold">{space.name}</h1>
+                </div>
+                {space.description && (
+                  <p className="text-muted-foreground mt-1">
+                    {space.description}
+                  </p>
+                )}
+              </div>
             </div>
+          </div>
+        </div>
+
+        {/* Objet/matière au-dessus du bouton partager */}
+        <div className="flex flex-col items-end gap-3">
+          {space.subject && (
+            <span
+              className="inline-flex items-center rounded-md px-2 py-1 text-sm font-bold text-white"
+              style={{ backgroundColor: space.color || "#3b82f6" }}
+            >
+              {space.subject}
+            </span>
+          )}
+          <div className="flex items-center gap-2">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <Share2 className="h-4 w-4" />
+                  Partager
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Partager l&apos;espace &quot;{space.name}&quot;</DialogTitle>
+                </DialogHeader>
+                <SpaceShare
+                  spaceId={spaceId}
+                  spaceName={space.name}
+                  isOwner={space.isOwner}
+                  userRole={space.userRole}
+                />
+              </DialogContent>
+            </Dialog>
+
+            <AlertDialog
+              open={deleteSpaceOpen}
+              onOpenChange={(open) => setDeleteSpaceOpen(open)}
+            >
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Supprimer cet espace ?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Cette action supprimera définitivement l&apos;espace{" "}
+                    <strong>{space.name}</strong> et toutes les notes qu&apos;il
+                    contient.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={deletingSpace}>
+                    Annuler
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDeleteSpace}
+                    disabled={deletingSpace}
+                    className="bg-red-500 hover:bg-red-600"
+                  >
+                    {deletingSpace ? "Suppression..." : "Supprimer l'espace"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+
+              <Button
+                variant="outline"
+                onClick={() => setDeleteSpaceOpen(true)}
+                className="gap-2"
+                title="Supprimer l'espace"
+              >
+                <Trash2 className="h-4 w-4 text-red-500" />
+              </Button>
+            </AlertDialog>
           </div>
         </div>
       </div>
 
-      {/* Upload Section */}
-      <UploadPdf spaceId={spaceId} onUploadComplete={handleUploadComplete} />
+      {/* Add Note Section */}
+      <div className="flex justify-center">
+        <AddNoteDialog
+          spaceId={spaceId}
+          onUploadComplete={handleUploadComplete}
+        />
+      </div>
 
       {/* Search and Notes List */}
       <div className="space-y-4">
@@ -211,7 +440,8 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
             />
           </div>
           <span className="text-sm text-muted-foreground whitespace-nowrap">
-            {filteredNotes?.length || 0} note{filteredNotes?.length !== 1 ? "s" : ""}
+            {filteredNotes?.length || 0} note
+            {filteredNotes?.length !== 1 ? "s" : ""}
           </span>
         </div>
 
@@ -233,11 +463,21 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex-1 min-w-0">
-                      <CardTitle className="text-lg truncate">{note.title}</CardTitle>
+                      <CardTitle className="text-lg truncate flex items-center gap-2">
+                        {note.title}
+                        {note.generatedNotes && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300">
+                            <Sparkles className="h-3 w-3" />
+                            Notes IA
+                          </span>
+                        )}
+                      </CardTitle>
                       <CardDescription className="flex items-center gap-4 mt-2">
                         <span>{note.filename}</span>
                         <span>•</span>
-                        <span>{(note.fileSize / 1024 / 1024).toFixed(2)} MB</span>
+                        <span>
+                          {(note.fileSize / 1024 / 1024).toFixed(2)} MB
+                        </span>
                         <span>•</span>
                         <span>
                           {formatDistanceToNow(new Date(note.createdAt), {
@@ -256,10 +496,15 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => setViewingNote(note)}
+                        onClick={() => handleViewNote(note)}
+                        disabled={loadingNoteDetails}
                         title="Visualiser"
                       >
-                        <Eye className="h-4 w-4" />
+                        {loadingNoteDetails ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </Button>
                       <Button
                         variant="ghost"
@@ -287,25 +532,30 @@ export default function SpacePage({ params }: { params: Promise<{ spaceId: strin
       </div>
 
       {/* Delete Confirmation Dialog */}
-      <AlertDialog open={!!noteToDelete} onOpenChange={() => setNoteToDelete(null)}>
+      <AlertDialog
+        open={!!noteToDelete}
+        onOpenChange={() => setNoteToDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Supprimer cette note ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Êtes-vous sûr de vouloir supprimer &ldquo;{noteToDelete?.title}&rdquo; ? Cette action est
-              irréversible.
+              Êtes-vous sûr de vouloir supprimer &ldquo;{noteToDelete?.title}
+              &rdquo; ? Cette action est irréversible.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-red-500 hover:bg-red-600">
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleting}
+              className="bg-red-500 hover:bg-red-600"
+            >
               {deleting ? "Suppression..." : "Supprimer"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
     </div>
-  )
+  );
 }
-

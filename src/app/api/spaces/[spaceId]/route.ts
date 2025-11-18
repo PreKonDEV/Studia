@@ -19,9 +19,20 @@ export async function GET(
       );
     }
 
-    const space = await prisma.space.findUnique({
+    // Vérifier que l'utilisateur a accès à cet espace (propriétaire ou partage)
+    const space = await prisma.space.findFirst({
       where: {
         id: spaceId,
+        OR: [
+          { userId: user.id }, // Propriétaire
+          {
+            shares: {
+              some: {
+                userId: user.id, // Accès partagé
+              },
+            },
+          },
+        ],
       },
       include: {
         notes: {
@@ -33,10 +44,30 @@ export async function GET(
             mimeType: true,
             createdAt: true,
             updatedAt: true,
-            // Ne pas inclure pdfData ici pour économiser de la bande passante
           },
           orderBy: {
-            createdAt: 'desc',
+            updatedAt: 'desc',
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+          },
+        },
+        shares: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                email: true,
+                firstName: true,
+                lastName: true,
+                imageUrl: true,
+              },
+            },
           },
         },
       },
@@ -49,19 +80,21 @@ export async function GET(
       );
     }
 
-    // Vérifier que l'utilisateur est le propriétaire du space
-    if (space.userId !== user.id) {
-      return NextResponse.json(
-        { error: 'Non autorisé' },
-        { status: 403 }
-      );
-    }
+    // Déterminer le rôle de l'utilisateur
+    const isOwner = space.userId === user.id;
+    const userShare = space.shares.find(share => share.userId === user.id);
+    const userRole = isOwner ? 'OWNER' : userShare?.role || 'VIEWER';
 
-    return NextResponse.json(space);
+    return NextResponse.json({
+      ...space,
+      isOwner,
+      userRole,
+    });
+
   } catch (error) {
     console.error('Erreur lors de la récupération du space:', error);
     return NextResponse.json(
-      { error: 'Erreur serveur' },
+      { error: 'Erreur interne du serveur' },
       { status: 500 }
     );
   }
@@ -86,23 +119,28 @@ export async function PATCH(
     const body = await request.json();
     const { name, description, color } = body;
 
-    // Vérifier que l'utilisateur est le propriétaire du space
-    const existingSpace = await prisma.space.findUnique({
-      where: { id: spaceId },
-      select: { userId: true },
+    // Vérifier que l'utilisateur est le propriétaire ou admin du space
+    const existingSpace = await prisma.space.findFirst({
+      where: {
+        id: spaceId,
+        OR: [
+          { userId: user.id },
+          {
+            shares: {
+              some: {
+                userId: user.id,
+                role: 'ADMIN'
+              }
+            }
+          }
+        ]
+      }
     });
 
     if (!existingSpace) {
       return NextResponse.json(
-        { error: 'Space non trouvé' },
+        { error: 'Space non trouvé ou accès non autorisé' },
         { status: 404 }
-      );
-    }
-
-    if (existingSpace.userId !== user.id) {
-      return NextResponse.json(
-        { error: 'Non autorisé' },
-        { status: 403 }
       );
     }
 
@@ -141,7 +179,7 @@ export async function DELETE(
       );
     }
 
-    // Vérifier que l'utilisateur est le propriétaire du space
+    // Vérifier que l'utilisateur est le propriétaire du space (seuls les propriétaires peuvent supprimer)
     const existingSpace = await prisma.space.findUnique({
       where: { id: spaceId },
       select: { userId: true },
@@ -156,7 +194,7 @@ export async function DELETE(
 
     if (existingSpace.userId !== user.id) {
       return NextResponse.json(
-        { error: 'Non autorisé' },
+        { error: 'Seul le propriétaire peut supprimer un espace' },
         { status: 403 }
       );
     }

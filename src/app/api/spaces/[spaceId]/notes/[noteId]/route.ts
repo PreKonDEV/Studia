@@ -19,12 +19,17 @@ export async function GET(
       );
     }
 
-    // Récupérer la note avec vérification de l'espace
+    // Récupérer la note avec vérification de l'espace et des permissions
     const note = await prisma.note.findUnique({
       where: { id: noteId },
       include: {
         space: {
-          select: { userId: true },
+          include: {
+            shares: {
+              where: { userId: user.id },
+              select: { role: true },
+            },
+          },
         },
       },
     });
@@ -44,8 +49,11 @@ export async function GET(
       );
     }
 
-    // Vérifier que l'utilisateur est le propriétaire
-    if (note.space.userId !== user.id) {
+    // Vérifier que l'utilisateur a accès (propriétaire ou partage)
+    const isOwner = note.space.userId === user.id;
+    const hasSharedAccess = note.space.shares.length > 0;
+
+    if (!isOwner && !hasSharedAccess) {
       return NextResponse.json(
         { error: 'Non autorisé' },
         { status: 403 }
@@ -85,12 +93,17 @@ export async function DELETE(
       );
     }
 
-    // Récupérer la note avec vérification de l'espace
+    // Récupérer la note avec vérification de l'espace et permissions
     const note = await prisma.note.findUnique({
       where: { id: noteId },
       include: {
         space: {
-          select: { userId: true },
+          include: {
+            shares: {
+              where: { userId: user.id },
+              select: { role: true },
+            },
+          },
         },
       },
     });
@@ -110,10 +123,13 @@ export async function DELETE(
       );
     }
 
-    // Vérifier que l'utilisateur est le propriétaire
-    if (note.space.userId !== user.id) {
+    // Vérifier que l'utilisateur a les permissions pour supprimer (propriétaire ou admin)
+    const isOwner = note.space.userId === user.id;
+    const isAdmin = note.space.shares.some(share => share.role === 'ADMIN');
+
+    if (!isOwner && !isAdmin) {
       return NextResponse.json(
-        { error: 'Non autorisé' },
+        { error: 'Non autorisé - seuls le propriétaire et les admins peuvent supprimer' },
         { status: 403 }
       );
     }

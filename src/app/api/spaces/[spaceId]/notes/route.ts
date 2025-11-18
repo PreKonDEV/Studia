@@ -19,23 +19,27 @@ export async function GET(
       );
     }
 
-    // Vérifier que l'utilisateur possède ce space
-    const space = await prisma.space.findUnique({
-      where: { id: spaceId },
-      select: { userId: true },
+    // Vérifier que l'utilisateur a accès à ce space (propriétaire ou partage)
+    const space = await prisma.space.findFirst({
+      where: {
+        id: spaceId,
+        OR: [
+          { userId: user.id }, // Propriétaire
+          {
+            shares: {
+              some: {
+                userId: user.id, // Accès partagé
+              },
+            },
+          },
+        ],
+      },
     });
 
     if (!space) {
       return NextResponse.json(
-        { error: 'Space non trouvé' },
+        { error: 'Space non trouvé ou accès refusé' },
         { status: 404 }
-      );
-    }
-
-    if (space.userId !== user.id) {
-      return NextResponse.json(
-        { error: 'Non autorisé' },
-        { status: 403 }
       );
     }
 
@@ -48,6 +52,7 @@ export async function GET(
         fileSize: true,
         mimeType: true,
         extractedText: true,
+        generatedNotes: true, // Inclure les notes générées
         createdAt: true,
         updatedAt: true,
         // Ne pas inclure pdfData pour économiser de la bande passante
@@ -83,23 +88,28 @@ export async function POST(
       );
     }
 
-    // Vérifier que l'utilisateur possède ce space
-    const space = await prisma.space.findUnique({
-      where: { id: spaceId },
-      select: { userId: true },
+    // Vérifier que l'utilisateur a accès à ce space et peut ajouter des notes
+    const space = await prisma.space.findFirst({
+      where: {
+        id: spaceId,
+        OR: [
+          { userId: user.id }, // Propriétaire
+          {
+            shares: {
+              some: {
+                userId: user.id,
+                role: { in: ['EDITOR', 'ADMIN'] }, // Seuls les éditeurs et admins peuvent ajouter des notes
+              },
+            },
+          },
+        ],
+      },
     });
 
     if (!space) {
       return NextResponse.json(
-        { error: 'Space non trouvé' },
+        { error: 'Space non trouvé ou permissions insuffisantes pour ajouter des notes' },
         { status: 404 }
-      );
-    }
-
-    if (space.userId !== user.id) {
-      return NextResponse.json(
-        { error: 'Non autorisé' },
-        { status: 403 }
       );
     }
 
@@ -107,6 +117,7 @@ export async function POST(
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
     const title = formData.get('title') as string | null;
+    const extractedTextFromClient = formData.get('extractedText') as string | null;
 
     if (!file) {
       return NextResponse.json(
@@ -136,18 +147,55 @@ export async function POST(
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Extraire le texte du PDF
-    let extractedText = '';
-    try {
-      // Utiliser dynamic import pour pdf-parse
-      const pdfParse = await import('pdf-parse');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const pdfData = await (pdfParse as any)(buffer);
-      extractedText = pdfData.text;
-    } catch (error) {
-      console.error('Erreur lors de l\'extraction du texte PDF:', error);
-      // Continuer même si l'extraction échoue
+    // Utiliser le texte extrait côté client si disponible, sinon extraire côté serveur
+    let extractedText = extractedTextFromClient || '';
+    
+    console.log('=== EXTRACTION PDF ===');
+    console.log('Taille du buffer PDF:', buffer.length, 'bytes');
+    console.log('Type MIME:', file.type);
+    console.log('Nom du fichier:', file.name);
+    console.log('Texte extrait côté client?', !!extractedTextFromClient);
+    
+    // Si pas de texte du client, essayer d'extraire côté serveur avec unpdf
+    if (!extractedText || extractedText.trim().length === 0) {
+      console.log('Tentative d\'extraction côté serveur avec unpdf...');
+      try {
+        const { extractText, getDocumentProxy } = await import('unpdf');
+        console.log('unpdf importé avec succès');
+        
+        // Créer le proxy du document
+        const pdf = await getDocumentProxy(new Uint8Array(buffer));
+        console.log('Document PDF chargé, pages:', pdf.numPages);
+        
+        // Extraire le texte
+        const { text, totalPages } = await extractText(pdf, { mergePages: true });
+        extractedText = text || '';
+        
+        console.log('✅ Texte extrait côté serveur avec unpdf:', extractedText.length, 'caractères');
+        console.log('Nombre total de pages:', totalPages);
+        
+        if (extractedText.length > 0) {
+          console.log('Aperçu (200 premiers caractères):');
+          console.log(extractedText.substring(0, 200));
+        }
+      } catch (serverError) {
+        console.error('❌ Extraction côté serveur échouée:', serverError);
+        console.error('Détails:', serverError instanceof Error ? serverError.message : 'Unknown');
+        extractedText = '';
+      }
     }
+    
+    console.log('Longueur du texte final:', extractedText.length, 'caractères');
+    
+    if (extractedText.length > 0) {
+      console.log('✅ Texte disponible pour la génération');
+      console.log('Aperçu (200 premiers caractères):');
+      console.log(extractedText.substring(0, 200));
+    } else {
+      console.warn('⚠️ Aucun texte extrait. Le PDF sera enregistré sans extraction.');
+    }
+    
+    console.log('=== FIN EXTRACTION PDF ===');
 
     // Créer la note dans la base de données
     const note = await prisma.note.create({
