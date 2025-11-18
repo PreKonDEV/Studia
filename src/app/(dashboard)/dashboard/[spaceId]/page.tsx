@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   FileText,
@@ -70,7 +70,7 @@ export default function SpacePage({
 }: {
   params: Promise<{ spaceId: string }>;
 }) {
-  const { spaceId } = use(params);
+  const { spaceId } = React.use(params);
   const router = useRouter();
   const [space, setSpace] = useState<Space | null>(null);
   const [loading, setLoading] = useState(true);
