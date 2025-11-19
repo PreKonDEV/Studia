@@ -47,6 +47,7 @@
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@react-three/fiber": "^9.4.0",
+    "@tailwindcss/typography": "^0.5.19",
     "@types/markdown-it": "^14.1.2",
     "canvas": "^3.2.0",
     "class-variance-authority": "^0.7.1",
