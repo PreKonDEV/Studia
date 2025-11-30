@@ -266,7 +266,7 @@ export default function SpacePage({
           </div>
 
           {/* Visualiseur Markdown */}
-          <Card className="p-6">
+          <Card className="p-0">
             <MarkdownNoteViewer content={viewingNote.generatedNotes} />
           </Card>
         </div>
