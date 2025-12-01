@@ -12,7 +12,7 @@ import {
   Share2,
   Sparkles,
   Loader2,
-  BrainCircuit,
+  CircleHelp,
 } from "lucide-react";
 import {
   Card,
@@ -489,7 +489,7 @@ export default function SpacePage({
             Notes ({space.notes.length})
           </TabsTrigger>
           <TabsTrigger value="quizzes" className="flex items-center gap-2">
-            <BrainCircuit className="h-4 w-4" />
+            <CircleHelp className="h-4 w-4" />
             Quiz ({quizzes.length})
           </TabsTrigger>
         </TabsList>
@@ -618,7 +618,7 @@ export default function SpacePage({
           {quizzes.length === 0 ? (
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12">
-                <BrainCircuit className="h-12 w-12 text-muted-foreground mb-4" />
+                <CircleHelp className="h-12 w-12 text-muted-foreground mb-4" />
                 <p className="text-muted-foreground mb-4">
                   Aucun quiz dans cet espace
                 </p>
@@ -681,7 +681,7 @@ export default function SpacePage({
                           size="sm"
                           onClick={() => router.push(`/dashboard/${spaceId}/quiz/${quiz.id}`)}
                         >
-                          <BrainCircuit className="mr-2 h-4 w-4" />
+                          <CircleHelp className="mr-2 h-4 w-4" />
                           Commencer
                         </Button>
                         <Button

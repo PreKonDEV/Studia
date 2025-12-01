@@ -3,7 +3,7 @@ import {
   Code,
   Server,
   Database,
-  BrainCircuit,
+  CircleHelp,
   Shield,
   GitMerge,
   Triangle,
@@ -70,7 +70,7 @@ const technologies: Technology[] = [
     category: "AI/ML",
     description:
       "IA générative avancée pour l'analyse et la génération de contenu.",
-    icon: BrainCircuit,
+    icon: CircleHelp,
   },
   {
     name: "Clerk Auth",

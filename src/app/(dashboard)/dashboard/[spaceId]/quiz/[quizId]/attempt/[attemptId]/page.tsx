@@ -760,11 +760,11 @@ function QuizResults({ attempt, spaceId }: { attempt: Attempt; spaceId: string }
                     {question.question}
                   </CardTitle>
                   {isCorrect ? (
-                    <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" />
                   ) : answer ? (
-                    <XCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
+                    <XCircle className="h-5 w-5 text-red-600 shrink-0" />
                   ) : (
-                    <AlertCircle className="h-5 w-5 text-gray-400 flex-shrink-0" />
+                    <AlertCircle className="h-5 w-5 text-gray-400 shrink-0" />
                   )}
                 </div>
               </CardHeader>

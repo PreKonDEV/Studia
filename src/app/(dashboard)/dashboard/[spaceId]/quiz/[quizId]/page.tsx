@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  BrainCircuit,
+  CircleHelp,
   Clock,
   FileText,
   Loader2,
@@ -170,7 +170,7 @@ export default function QuizStartPage({
         </Button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <BrainCircuit className="h-6 w-6" />
+            <CircleHelp className="h-6 w-6" />
             {quiz.name}
           </h1>
           {quiz.description && (
