@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CircleHelp, Loader2, AlertCircle } from "lucide-react";
+import { ListChecks, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -189,13 +189,13 @@ export function CreateQuizDialog({
           size="icon"
           title={noteId ? "Créer un quiz à partir de ce document" : "Créer un quiz à partir de l'espace"}
         >
-          <CircleHelp className="h-4 w-4" />
+          <ListChecks className="h-4 w-4" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <CircleHelp className="h-5 w-5" />
+            <ListChecks className="h-5 w-5" />
             Créer un Quiz
           </AlertDialogTitle>
           <AlertDialogDescription>{sourceLabel}</AlertDialogDescription>
