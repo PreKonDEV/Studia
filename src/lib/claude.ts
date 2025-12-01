@@ -155,6 +155,158 @@ Format attendu (JSON) :
   });
 }
 
+export interface QuizGenerationParams {
+  content: string;
+  difficulty: string;
+  academicLevel: string;
+  multipleChoice: number;
+  trueFalse: number;
+  shortAnswer: number;
+  longAnswer: number;
+}
+
+export interface GeneratedQuestion {
+  type: 'MULTIPLE_CHOICE' | 'SHORT_ANSWER' | 'TRUE_FALSE' | 'LONG_ANSWER';
+  question: string;
+  options: string[] | null;
+  correctAnswer: string;
+  explanation: string;
+}
+
+export interface GeneratedQuiz {
+  questions: GeneratedQuestion[];
+}
+
+/**
+ * Generate quiz questions using the quiz_generation prompt
+ */
+export async function generateQuizQuestions(
+  params: QuizGenerationParams
+): Promise<GeneratedQuiz> {
+  const prompts = loadPrompts();
+  const quizPrompt = prompts.quiz_generation;
+
+  const difficultyMap: Record<string, string> = {
+    easy: 'Facile',
+    medium: 'Moyen',
+    difficult: 'Difficile',
+    expert: 'Expert',
+  };
+
+  const levelMap: Record<string, string> = {
+    primary: 'Primaire',
+    elementary: 'Secondaire',
+    collegial: 'Collégial',
+    bachelor: 'Baccalauréat',
+    master: 'Maîtrise',
+    doctorate: 'Doctorat',
+  };
+
+  const userMessage = quizPrompt.userPromptTemplate
+    .replace('{content}', params.content)
+    .replace('{difficulty}', difficultyMap[params.difficulty] || params.difficulty)
+    .replace('{academicLevel}', levelMap[params.academicLevel] || params.academicLevel)
+    .replace('{multipleChoice}', String(params.multipleChoice))
+    .replace('{trueFalse}', String(params.trueFalse))
+    .replace('{shortAnswer}', String(params.shortAnswer))
+    .replace('{longAnswer}', String(params.longAnswer));
+
+  const response = await generateCompletion({
+    messages: [
+      {
+        role: 'user',
+        content: userMessage,
+      },
+    ],
+    systemPrompt: quizPrompt.systemPrompt,
+    temperature: quizPrompt.temperature || 0.7,
+    maxTokens: quizPrompt.maxTokens || 4096,
+  });
+
+  // Parse JSON response
+  try {
+    // Try to extract JSON from the response (in case there's extra text)
+    const jsonMatch = response.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error('No JSON found in response');
+    }
+    return JSON.parse(jsonMatch[0]) as GeneratedQuiz;
+  } catch (error) {
+    console.error('Failed to parse quiz response:', response);
+    throw new Error('Failed to parse quiz questions from AI response');
+  }
+}
+
+export interface AnswerFeedbackParams {
+  question: string;
+  questionType: string;
+  correctAnswer: string;
+  userAnswer: string;
+  explanation: string;
+}
+
+export interface AnswerFeedback {
+  isCorrect: boolean;
+  feedback: string;
+  grade?: number; // Grade out of 100 for SHORT_ANSWER and LONG_ANSWER types
+}
+
+/**
+ * Get feedback for a user's answer
+ */
+export async function getAnswerFeedback(
+  params: AnswerFeedbackParams
+): Promise<AnswerFeedback> {
+  const prompts = loadPrompts();
+  const feedbackPrompt = prompts.answer_feedback;
+
+  const userMessage = feedbackPrompt.userPromptTemplate
+    .replace('{question}', params.question)
+    .replace('{questionType}', params.questionType)
+    .replace('{correctAnswer}', params.correctAnswer)
+    .replace('{userAnswer}', params.userAnswer)
+    .replace('{explanation}', params.explanation || '');
+
+  const response = await generateCompletion({
+    messages: [
+      {
+        role: 'user',
+        content: userMessage,
+      },
+    ],
+    systemPrompt: feedbackPrompt.systemPrompt,
+    temperature: feedbackPrompt.temperature || 0.5,
+    maxTokens: feedbackPrompt.maxTokens || 512,
+  });
+
+  try {
+    const jsonMatch = response.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error('No JSON found in response');
+    }
+    const parsed = JSON.parse(jsonMatch[0]);
+    
+    // For SHORT_ANSWER and LONG_ANSWER, determine isCorrect based on grade
+    // Grade >= 60 is considered correct
+    if (parsed.grade !== undefined) {
+      return {
+        isCorrect: parsed.grade >= 60,
+        feedback: parsed.feedback,
+        grade: parsed.grade,
+      };
+    }
+    
+    return parsed as AnswerFeedback;
+  } catch (error) {
+    console.error('Failed to parse feedback response:', response);
+    // Return a default feedback
+    return {
+      isCorrect: false,
+      feedback: 'Unable to evaluate your answer. Please try again.',
+    };
+  }
+}
+
 /**
  * Generate a summary from PDF text using Claude
  * @param pdfText - Extracted text from PDF

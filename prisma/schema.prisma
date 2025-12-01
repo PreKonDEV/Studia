@@ -18,6 +18,8 @@ model User {
   spaces       Space[]           @relation("UserSpaces")
   invitations  SpaceInvitation[] @relation("UserInvitations")
   sharedSpaces SpaceShare[]      @relation("SharedWithUser")
+  createdQuizzes Quiz[]          @relation("QuizCreator")
+  quizAttempts QuizAttempt[]     @relation("QuizAttempts")
 }
 
 model Space {
@@ -30,6 +32,7 @@ model Space {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
   notes       Note[]
+  quizzes     Quiz[]
   user        User              @relation("UserSpaces", fields: [userId], references: [id], onDelete: Cascade)
   invitations SpaceInvitation[]
   shares      SpaceShare[]
@@ -82,6 +85,7 @@ model Note {
   updatedAt      DateTime @updatedAt
   generatedNotes String?
   space          Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  quizzes        Quiz[]
 
   @@index([spaceId])
 }
@@ -97,4 +101,104 @@ enum InvitationStatus {
   ACCEPTED
   DECLINED
   EXPIRED
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  SHORT_ANSWER
+  TRUE_FALSE
+  LONG_ANSWER
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  DIFFICULT
+  EXPERT
+}
+
+enum AcademicLevel {
+  PRIMARY
+  ELEMENTARY
+  COLLEGIAL
+  BACHELOR
+  MASTER
+  DOCTORATE
+}
+
+model Quiz {
+  id            String        @id @default(cuid())
+  name          String
+  description   String?
+  difficulty    Difficulty    @default(MEDIUM)
+  academicLevel AcademicLevel @default(COLLEGIAL)
+  spaceId       String
+  noteId        String?       // Optional - if null, quiz is based on entire space
+  createdBy     String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  space         Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  note          Note?         @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  creator       User          @relation("QuizCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+  questions     QuizQuestion[]
+  attempts      QuizAttempt[]
+
+  @@index([spaceId])
+  @@index([noteId])
+  @@index([createdBy])
+}
+
+model QuizQuestion {
+  id            String       @id @default(cuid())
+  quizId        String
+  type          QuestionType
+  question      String
+  options       String?      // JSON array for multiple choice options
+  correctAnswer String       // For multiple choice: option index, for true/false: "true"/"false", for text: expected answer
+  explanation   String?      // AI-generated explanation of the correct answer
+  points        Int          @default(1)
+  orderIndex    Int
+  
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers       QuizAnswer[]
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id            String       @id @default(cuid())
+  quizId        String
+  userId        String
+  score         Float?       // Percentage score (0-100)
+  totalPoints   Int?
+  earnedPoints  Int?
+  liveFeedback  Boolean      @default(false)
+  startedAt     DateTime     @default(now())
+  completedAt   DateTime?
+  
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user          User         @relation("QuizAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  answers       QuizAnswer[]
+
+  @@index([quizId])
+  @@index([userId])
+}
+
+model QuizAnswer {
+  id          String       @id @default(cuid())
+  attemptId   String
+  questionId  String
+  userAnswer  String
+  isCorrect   Boolean?
+  grade       Int?         // Grade out of 100 for SHORT_ANSWER and LONG_ANSWER types
+  feedback    String?      // AI-generated feedback for this specific answer
+  answeredAt  DateTime     @default(now())
+  
+  attempt     QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question    QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
 }
