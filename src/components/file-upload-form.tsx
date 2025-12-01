@@ -121,8 +121,16 @@ export function FileUploadForm({
       let fileToUpload = file;
       let extractedText = '';
 
+      console.log('🔄 Début du processus d\'upload:', {
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        spaceId: spaceId
+      });
+
       // Convertir le fichier en PDF si ce n'est pas déjà un PDF
       if (file.type !== "application/pdf") {
+        console.log('🔄 Conversion en PDF requise pour:', file.type);
         const convertFormData = new FormData();
         convertFormData.append("file", file);
 
@@ -133,7 +141,8 @@ export function FileUploadForm({
 
         if (!convertResponse.ok) {
           const data = await convertResponse.json();
-          throw new Error(data.error || "Erreur lors de la conversion");
+          console.error('❌ Erreur de conversion:', data);
+          throw new Error(data.error || "Erreur lors de la conversion du fichier");
         }
 
         // Créer un nouveau fichier PDF à partir de la réponse
@@ -147,6 +156,7 @@ export function FileUploadForm({
         }) as File;
 
         fileToUpload = pdfFile;
+        console.log('✅ Conversion réussie, nouveau fichier:', fileName);
       }
 
       // Extraire le texte côté client
@@ -156,26 +166,46 @@ export function FileUploadForm({
 
       // Upload du fichier
       setCurrentStep('uploading');
+      console.log('🔄 Préparation de l\'upload vers:', `/api/spaces/${spaceId}/notes`);
+      
       const formData = new FormData();
       formData.append("file", fileToUpload);
       formData.append("title", title || file.name.replace(/\.[^/.]+$/, ""));
       formData.append("extractedText", extractedText);
 
+      console.log('🔄 Envoi de la requête d\'upload...');
       const response = await fetch(`/api/spaces/${spaceId}/notes`, {
         method: "POST",
         body: formData,
       });
 
+      console.log('📝 Réponse upload reçue:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+        url: response.url
+      });
+
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || "Erreur lors de l'upload");
+        let errorData;
+        try {
+          errorData = await response.json();
+        } catch {
+          errorData = { error: `Erreur HTTP ${response.status}: ${response.statusText}` };
+        }
+        console.error('❌ Erreur de l\'API d\'upload:', errorData);
+        throw new Error(errorData.error || "Erreur lors de l'upload du fichier vers le serveur");
       }
 
       const data = await response.json();
+      console.log('✅ Upload réussi, note créée:', data.id);
       setCurrentStep('uploaded');
       return data.id;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur serveur");
+      console.error('❌ Erreur dans uploadFile:', err);
+      const errorMessage = err instanceof Error ? err.message : "Erreur serveur inconnue";
+      console.error('❌ Message d\'erreur:', errorMessage);
+      setError(errorMessage);
       setCurrentStep('error');
       return null;
     }
@@ -211,24 +241,40 @@ export function FileUploadForm({
       const noteId = await uploadFile();
       
       if (!noteId) {
-        throw new Error('Erreur lors de l\'upload du fichier');
+        throw new Error('L\'upload du fichier a échoué. Vérifiez le format du fichier et votre connexion.');
       }
 
       // Étape 2: Génération avec l'IA
       setCurrentStep('generating');
+      console.log('🤖 Début de la génération de notes pour noteId:', noteId);
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 minutes timeout
+      
       const response = await fetch('/api/ai/generate-notes', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ noteId }),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      console.log('📝 Réponse génération reçue:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok
       });
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || 'Erreur lors de la génération');
+        console.error('❌ Erreur de génération:', data);
+        throw new Error(data.error || 'Erreur lors de la génération des notes par l\'IA');
       }
 
+      console.log('✅ Génération réussie');
       setCurrentStep('completed');
       toast.success('Notes générées avec succès!');
       
@@ -238,9 +284,20 @@ export function FileUploadForm({
         onUploadComplete?.();
       }, 1500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur serveur');
+      console.error('❌ Erreur dans handleGenerate:', err);
+      
+      let errorMessage = 'Erreur serveur';
+      if (err instanceof Error) {
+        if (err.name === 'AbortError') {
+          errorMessage = 'La génération de notes a pris trop de temps (>2 min). Vérifiez si la note a été créée dans l\'espace.';
+        } else {
+          errorMessage = err.message;
+        }
+      }
+      
+      setError(errorMessage);
       setCurrentStep('error');
-      toast.error(err instanceof Error ? err.message : 'Erreur');
+      toast.error(errorMessage);
     }
   };
 

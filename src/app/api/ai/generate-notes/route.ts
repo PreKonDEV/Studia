@@ -13,6 +13,8 @@ import { prisma } from '@/lib/prisma';
  * }
  */
 export async function POST(request: NextRequest) {
+  let requestBody: any = null;
+  
   try {
     const user = await ensureUser();
 
@@ -32,17 +34,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { noteId } = body;
+    requestBody = await request.json();
+    const { noteId } = requestBody;
+
+    console.log('🤖 Requête de génération reçue:', {
+      noteId,
+      userId: user.id,
+      timestamp: new Date().toISOString()
+    });
 
     if (!noteId) {
+      console.error('❌ noteId manquant dans la requête');
       return NextResponse.json(
-        { error: 'noteId requis' },
+        { error: 'noteId requis dans le corps de la requête' },
         { status: 400 }
       );
     }
 
     // Get the note with extracted text
+    console.log('🔍 Recherche de la note:', noteId);
     const note = await prisma.note.findUnique({
       where: { id: noteId },
       include: {
@@ -53,16 +63,31 @@ export async function POST(request: NextRequest) {
     });
 
     if (!note) {
+      console.error('❌ Note non trouvée:', noteId);
       return NextResponse.json(
-        { error: 'Note non trouvée' },
+        { error: `Note avec l'ID ${noteId} non trouvée` },
         { status: 404 }
       );
     }
 
+    console.log('✅ Note trouvée:', {
+      id: note.id,
+      title: note.title,
+      spaceUserId: note.space.userId,
+      currentUserId: user.id,
+      hasExtractedText: !!note.extractedText,
+      extractedTextLength: note.extractedText?.length || 0
+    });
+
     // Verify user owns this note
     if (note.space.userId !== user.id) {
+      console.error('❌ Utilisateur non autorisé:', {
+        userId: user.id,
+        spaceUserId: note.space.userId,
+        noteId: note.id
+      });
       return NextResponse.json(
-        { error: 'Non autorisé' },
+        { error: 'Vous n\'êtes pas autorisé à générer des notes pour cette note' },
         { status: 403 }
       );
     }
@@ -111,13 +136,39 @@ export async function POST(request: NextRequest) {
       title: note.title,
     });
   } catch (error) {
-    console.error('Error generating notes with Claude:', error);
+    console.error('❌ Erreur lors de la génération de notes:', error);
+    
+    let errorMessage = 'Erreur lors de la génération des notes';
+    let statusCode = 500;
+    
+    if (error instanceof Error) {
+      errorMessage = error.message;
+      
+      // Catégoriser les erreurs pour un meilleur diagnostic
+      if (error.message.includes('Claude API') || error.message.includes('API_KEY')) {
+        errorMessage = 'Erreur de configuration de l\'IA. Contactez l\'administrateur.';
+      } else if (error.message.includes('Non authentifié')) {
+        statusCode = 401;
+      } else if (error.message.includes('Non autorisé') || error.message.includes('autorisé')) {
+        statusCode = 403;
+      } else if (error.message.includes('non trouvé') || error.message.includes('not found')) {
+        statusCode = 404;
+      } else if (error.message.includes('texte extrait')) {
+        statusCode = 400;
+        errorMessage = 'Le document ne contient pas de texte extractible. Vérifiez qu\'il ne s\'agit pas d\'une image scannée.';
+      }
+    }
+    
+    console.error('❌ Réponse d\'erreur:', { statusCode, errorMessage });
+    
     return NextResponse.json(
       { 
-        error: 'Erreur lors de la génération des notes',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        error: errorMessage,
+        details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined,
+        timestamp: new Date().toISOString(),
+        noteId: requestBody?.noteId
       },
-      { status: 500 }
+      { status: statusCode }
     );
   }
 }

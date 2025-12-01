@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
 import { ensureUser } from '@/lib/ensure-user';
 
@@ -77,13 +76,14 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ spaceId: string }> }
 ) {
+  const { spaceId } = await params;
+  
   try {
     const user = await ensureUser();
-    const { spaceId } = await params;
 
     if (!user) {
       return NextResponse.json(
-        { error: 'Non authentifié' },
+        { error: 'Non authentifié - veuillez vous connecter' },
         { status: 401 }
       );
     }
@@ -119,17 +119,30 @@ export async function POST(
     const title = formData.get('title') as string | null;
     const extractedTextFromClient = formData.get('extractedText') as string | null;
 
+    console.log('📝 Requête d\'upload reçue:', {
+      hasFile: !!file,
+      fileName: file?.name,
+      fileSize: file?.size,
+      fileType: file?.type,
+      title: title,
+      spaceId: spaceId,
+      hasExtractedText: !!extractedTextFromClient,
+      extractedTextLength: extractedTextFromClient?.length || 0
+    });
+
     if (!file) {
+      console.error('❌ Aucun fichier fourni');
       return NextResponse.json(
-        { error: 'Aucun fichier fourni' },
+        { error: 'Aucun fichier fourni dans la requête' },
         { status: 400 }
       );
     }
 
     // Valider le type de fichier
     if (file.type !== 'application/pdf') {
+      console.error('❌ Type de fichier invalide:', file.type);
       return NextResponse.json(
-        { error: 'Seuls les fichiers PDF sont acceptés' },
+        { error: `Type de fichier non supporté: ${file.type}. Seuls les fichiers PDF sont acceptés après conversion.` },
         { status: 400 }
       );
     }
@@ -137,8 +150,17 @@ export async function POST(
     // Valider la taille (max 10MB)
     const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
     if (file.size > MAX_FILE_SIZE) {
+      console.error('❌ Fichier trop volumineux:', file.size, 'bytes');
       return NextResponse.json(
-        { error: 'Le fichier est trop volumineux (max 10MB)' },
+        { error: `Le fichier est trop volumineux (${(file.size / 1024 / 1024).toFixed(1)} MB). Taille maximale: 10 MB` },
+        { status: 400 }
+      );
+    }
+
+    if (file.size === 0) {
+      console.error('❌ Fichier vide');
+      return NextResponse.json(
+        { error: 'Le fichier est vide ou corrompu' },
         { status: 400 }
       );
     }
@@ -198,34 +220,76 @@ export async function POST(
     console.log('=== FIN EXTRACTION PDF ===');
 
     // Créer la note dans la base de données
-    const note = await prisma.note.create({
-      data: {
-        title: title || file.name.replace('.pdf', ''),
-        filename: file.name,
-        pdfData: buffer,
-        fileSize: file.size,
-        mimeType: file.type,
-        extractedText,
-        spaceId,
-      },
-      select: {
-        id: true,
-        title: true,
-        filename: true,
-        fileSize: true,
-        mimeType: true,
-        extractedText: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    console.log('💾 Création de la note en base de données...');
+    try {
+      const note = await prisma.note.create({
+        data: {
+          title: title || file.name.replace('.pdf', ''),
+          filename: file.name,
+          pdfData: buffer,
+          fileSize: file.size,
+          mimeType: file.type,
+          extractedText,
+          spaceId,
+        },
+        select: {
+          id: true,
+          title: true,
+          filename: true,
+          fileSize: true,
+          mimeType: true,
+          extractedText: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
 
-    return NextResponse.json(note, { status: 201 });
+      console.log('✅ Note créée avec succès:', {
+        id: note.id,
+        title: note.title,
+        fileSize: note.fileSize,
+        hasExtractedText: !!note.extractedText,
+        extractedTextLength: note.extractedText?.length || 0
+      });
+
+      return NextResponse.json(note, { status: 201 });
+    } catch (dbError) {
+      console.error('❌ Erreur lors de la création en base de données:', dbError);
+      throw new Error('Erreur lors de l\'enregistrement en base de données: ' + (dbError instanceof Error ? dbError.message : 'Erreur inconnue'));
+    }
   } catch (error) {
-    console.error('Erreur lors de l\'upload du PDF:', error);
+    console.error('❌ Erreur lors de l\'upload du PDF:', error);
+    
+    // Déterminer le type d'erreur pour un message plus précis
+    let errorMessage = 'Erreur serveur inconnue';
+    let statusCode = 500;
+    
+    if (error instanceof Error) {
+      errorMessage = error.message;
+      
+      // Si c'est une erreur de validation ou de permissions, utiliser 400
+      if (error.message.includes('Non autorisé') || error.message.includes('permissions')) {
+        statusCode = 403;
+      } else if (error.message.includes('non trouvé') || error.message.includes('not found')) {
+        statusCode = 404;
+      } else if (error.message.includes('validation') || error.message.includes('format') || error.message.includes('taille')) {
+        statusCode = 400;
+      }
+    }
+    
+    console.error('❌ Code d\'erreur:', statusCode, 'Message:', errorMessage);
+    
     return NextResponse.json(
-      { error: 'Erreur serveur' },
-      { status: 500 }
+      { 
+        error: errorMessage,
+        timestamp: new Date().toISOString(),
+        requestInfo: {
+          spaceId,
+          method: 'POST',
+          endpoint: `/api/spaces/${spaceId}/notes`
+        }
+      },
+      { status: statusCode }
     );
   }
 }
