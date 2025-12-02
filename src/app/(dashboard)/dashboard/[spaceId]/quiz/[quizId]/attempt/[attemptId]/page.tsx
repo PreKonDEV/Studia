@@ -68,9 +68,16 @@ type Attempt = {
     id: string;
     name: string;
     description: string | null;
+    language?: string;
     questions: Question[];
   };
   answers: Array<Answer & { question: Question }>;
+};
+
+const LANGUAGE_LABELS: Record<string, string> = {
+  FR: "Français",
+  EN: "English",
+  ES: "Español",
 };
 
 export default function QuizTakePage({
@@ -340,6 +347,11 @@ export default function QuizTakePage({
             <Clock className="h-4 w-4" />
             <span className="font-mono">{formatTime(elapsedTime)}</span>
           </div>
+          {attempt.quiz.language && (
+            <span className="text-xs px-2 py-1 rounded bg-muted">
+              {LANGUAGE_LABELS[attempt.quiz.language] || attempt.quiz.language}
+            </span>
+          )}
           <Button
             onClick={() => setConfirmFinish(true)}
             disabled={!canFinish || finishing}

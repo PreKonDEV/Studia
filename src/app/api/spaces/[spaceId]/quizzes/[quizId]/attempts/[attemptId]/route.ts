@@ -23,7 +23,11 @@ export async function GET(
       },
       include: {
         quiz: {
-          include: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            language: true,
             questions: {
               orderBy: { orderIndex: 'asc' },
             },

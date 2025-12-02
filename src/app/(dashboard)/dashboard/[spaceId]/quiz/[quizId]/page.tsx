@@ -35,6 +35,7 @@ type Quiz = {
   description: string | null;
   difficulty: string;
   academicLevel: string;
+  language?: string;
   createdAt: string;
   note: { id: string; title: string } | null;
   creator: { firstName: string | null; lastName: string | null; email: string };
@@ -63,6 +64,12 @@ const LEVEL_LABELS: Record<string, string> = {
   BACHELOR: "Baccalauréat",
   MASTER: "Maîtrise",
   DOCTORATE: "Doctorat",
+};
+
+const LANGUAGE_LABELS: Record<string, string> = {
+  FR: "Français",
+  EN: "English",
+  ES: "Español",
 };
 
 export default function QuizStartPage({
@@ -188,6 +195,11 @@ export default function QuizStartPage({
           <div className="flex flex-wrap gap-2">
             <Badge className={difficultyInfo.color}>{difficultyInfo.label}</Badge>
             <Badge variant="outline">{LEVEL_LABELS[quiz.academicLevel] || quiz.academicLevel}</Badge>
+            {quiz.language && (
+              <Badge variant="secondary">
+                {LANGUAGE_LABELS[quiz.language] || quiz.language}
+              </Badge>
+            )}
             {quiz.note && (
               <Badge variant="secondary" className="flex items-center gap-1">
                 <FileText className="h-3 w-3" />

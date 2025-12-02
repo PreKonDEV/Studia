@@ -98,13 +98,14 @@ export async function POST(
       name,
       description,
       difficulty,
+      language,
       academicLevel,
       noteId,
       questionCounts,
     } = body;
 
     // Validate required fields
-    if (!name || !difficulty || !academicLevel || !questionCounts) {
+    if (!name || !difficulty || !language || !academicLevel || !questionCounts) {
       return NextResponse.json(
         { error: 'Champs requis manquants' },
         { status: 400 }
@@ -169,6 +170,7 @@ export async function POST(
     const generatedQuiz = await generateQuizQuestions({
       content,
       difficulty,
+      language,
       academicLevel,
       multipleChoice: questionCounts.multipleChoice || 0,
       trueFalse: questionCounts.trueFalse || 0,
@@ -189,6 +191,7 @@ export async function POST(
         name,
         description,
         difficulty: difficulty.toUpperCase() as any,
+        language: language.toUpperCase() as any,
         academicLevel: academicLevel.toUpperCase() as any,
         spaceId,
         noteId: noteId || null,
