@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ListChecks, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -37,6 +38,12 @@ const DIFFICULTIES = [
   { value: "expert", label: "Expert" },
 ];
 
+const LANGUAGES = [
+  { value: "FR", label: "Français" },
+  { value: "EN", label: "English" },
+  { value: "ES", label: "Español" },
+];
+
 const ACADEMIC_LEVELS = [
   { value: "primary", label: "Primaire" },
   { value: "elementary", label: "Secondaire" },
@@ -65,6 +72,7 @@ export type QuizFormData = {
   name: string;
   description: string;
   difficulty: string;
+  language: string;
   academicLevel: string;
   questionCounts: QuestionCounts;
   spaceId: string;
@@ -79,10 +87,12 @@ export function CreateQuizDialog({
   onQuizCreated,
 }: CreateQuizDialogProps) {
   const router = useRouter();
+  const { lang: globalLang } = useLanguage();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
+  const [language, setLanguage] = useState(globalLang);
   const [academicLevel, setAcademicLevel] = useState("collegial");
   const [questionCounts, setQuestionCounts] = useState<QuestionCounts>({
     multipleChoice: 5,
@@ -113,10 +123,16 @@ export function CreateQuizDialog({
     }));
   };
 
+  useEffect(() => {
+    // Keep dialog language in sync with global selection
+    setLanguage(globalLang);
+  }, [globalLang]);
+
   const resetForm = () => {
     setName("");
     setDescription("");
     setDifficulty("medium");
+    setLanguage(globalLang);
     setAcademicLevel("collegial");
     setQuestionCounts({
       multipleChoice: 5,
@@ -141,6 +157,7 @@ export function CreateQuizDialog({
           name: name.trim(),
           description: description.trim() || null,
           difficulty,
+          language,
           academicLevel,
           noteId: noteId || null,
           questionCounts,
@@ -151,11 +168,11 @@ export function CreateQuizDialog({
         const quiz = await response.json();
         resetForm();
         setOpen(false);
-        
+
         if (onQuizCreated) {
           onQuizCreated();
         }
-        
+
         // Navigate to the quiz start page
         router.push(`/dashboard/${spaceId}/quiz/${quiz.id}`);
       } else {
@@ -177,17 +194,24 @@ export function CreateQuizDialog({
     : `Quiz basé sur l'espace: ${spaceName || "Espace"}`;
 
   return (
-    <AlertDialog open={open} onOpenChange={(isOpen) => {
-      setOpen(isOpen);
-      if (!isOpen) {
-        setError(null);
-      }
-    }}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        if (!isOpen) {
+          setError(null);
+        }
+      }}
+    >
       <AlertDialogTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
-          title={noteId ? "Créer un quiz à partir de ce document" : "Créer un quiz à partir de l'espace"}
+          title={
+            noteId
+              ? "Créer un quiz à partir de ce document"
+              : "Créer un quiz à partir de l'espace"
+          }
         >
           <ListChecks className="h-4 w-4" />
         </Button>
@@ -237,7 +261,11 @@ export function CreateQuizDialog({
           {/* Difficulty Select */}
           <div className="space-y-2">
             <Label htmlFor="difficulty">Difficulté</Label>
-            <Select value={difficulty} onValueChange={setDifficulty} disabled={creating}>
+            <Select
+              value={difficulty}
+              onValueChange={setDifficulty}
+              disabled={creating}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Sélectionner la difficulté" />
               </SelectTrigger>
@@ -245,6 +273,27 @@ export function CreateQuizDialog({
                 {DIFFICULTIES.map((d) => (
                   <SelectItem key={d.value} value={d.value}>
                     {d.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Langage Select */}
+          <div className="space-y-2">
+            <Label htmlFor="language">Langue</Label>
+            <Select
+              value={language}
+              onValueChange={setLanguage}
+              disabled={creating}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Sélectionner la langue voulue pour le quizz" />
+              </SelectTrigger>
+              <SelectContent>
+                {LANGUAGES.map((l) => (
+                  <SelectItem key={l.value} value={l.value}>
+                    {l.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -262,8 +311,15 @@ export function CreateQuizDialog({
             >
               {ACADEMIC_LEVELS.map((level) => (
                 <div key={level.value} className="flex items-center space-x-2">
-                  <RadioGroupItem value={level.value} id={level.value} disabled={creating} />
-                  <Label htmlFor={level.value} className="font-normal cursor-pointer">
+                  <RadioGroupItem
+                    value={level.value}
+                    id={level.value}
+                    disabled={creating}
+                  />
+                  <Label
+                    htmlFor={level.value}
+                    className="font-normal cursor-pointer"
+                  >
                     {level.label}
                   </Label>
                 </div>
@@ -290,11 +346,15 @@ export function CreateQuizDialog({
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Choix multiples</span>
-                <span className="font-medium">{questionCounts.multipleChoice}</span>
+                <span className="font-medium">
+                  {questionCounts.multipleChoice}
+                </span>
               </div>
               <Slider
                 value={[questionCounts.multipleChoice]}
-                onValueChange={(value) => handleSliderChange("multipleChoice", value)}
+                onValueChange={(value) =>
+                  handleSliderChange("multipleChoice", value)
+                }
                 max={MAX_TOTAL_QUESTIONS}
                 min={0}
                 step={1}
@@ -306,11 +366,15 @@ export function CreateQuizDialog({
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Réponse courte</span>
-                <span className="font-medium">{questionCounts.shortAnswer}</span>
+                <span className="font-medium">
+                  {questionCounts.shortAnswer}
+                </span>
               </div>
               <Slider
                 value={[questionCounts.shortAnswer]}
-                onValueChange={(value) => handleSliderChange("shortAnswer", value)}
+                onValueChange={(value) =>
+                  handleSliderChange("shortAnswer", value)
+                }
                 max={MAX_TOTAL_QUESTIONS}
                 min={0}
                 step={1}
@@ -326,7 +390,9 @@ export function CreateQuizDialog({
               </div>
               <Slider
                 value={[questionCounts.trueFalse]}
-                onValueChange={(value) => handleSliderChange("trueFalse", value)}
+                onValueChange={(value) =>
+                  handleSliderChange("trueFalse", value)
+                }
                 max={MAX_TOTAL_QUESTIONS}
                 min={0}
                 step={1}
@@ -342,7 +408,9 @@ export function CreateQuizDialog({
               </div>
               <Slider
                 value={[questionCounts.longAnswer]}
-                onValueChange={(value) => handleSliderChange("longAnswer", value)}
+                onValueChange={(value) =>
+                  handleSliderChange("longAnswer", value)
+                }
                 max={MAX_TOTAL_QUESTIONS}
                 min={0}
                 step={1}
@@ -362,7 +430,8 @@ export function CreateQuizDialog({
             <Alert>
               <Loader2 className="h-4 w-4 animate-spin" />
               <AlertDescription>
-                Génération du quiz en cours... Cela peut prendre quelques secondes.
+                Génération du quiz en cours... Cela peut prendre quelques
+                secondes.
               </AlertDescription>
             </Alert>
           )}

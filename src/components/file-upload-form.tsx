@@ -1,13 +1,32 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Upload, FileText, X, Loader2, File, Eye, Sparkles, Check } from "lucide-react";
+import {
+  Upload,
+  FileText,
+  X,
+  Loader2,
+  File,
+  Eye,
+  Sparkles,
+  Check,
+  Globe,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { useLanguage } from "@/app/providers/LanguageProvider";
 
-type ProcessStep = 'idle' | 'extracting' | 'extracted' | 'uploading' | 'uploaded' | 'generating' | 'completed' | 'error';
+type ProcessStep =
+  | "idle"
+  | "extracting"
+  | "extracted"
+  | "uploading"
+  | "uploaded"
+  | "generating"
+  | "completed"
+  | "error";
 
 interface FileUploadFormProps {
   spaceId: string;
@@ -22,7 +41,8 @@ export function FileUploadForm({
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
-  const [currentStep, setCurrentStep] = useState<ProcessStep>('idle');
+  const [currentStep, setCurrentStep] = useState<ProcessStep>("idle");
+  const { lang, setLang } = useLanguage();
 
   const validateFile = (file: File): boolean => {
     setError("");
@@ -76,22 +96,19 @@ export function FileUploadForm({
     e.stopPropagation();
   }, []);
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setIsDragging(false);
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
 
-      const droppedFile = e.dataTransfer.files[0];
-      if (droppedFile && validateFile(droppedFile)) {
-        setFile(droppedFile);
-        // Supprimer l'extension pour le titre
-        const nameWithoutExt = droppedFile.name.replace(/\.[^/.]+$/, "");
-        setTitle(nameWithoutExt);
-      }
-    },
-    []
-  );
+    const droppedFile = e.dataTransfer.files[0];
+    if (droppedFile && validateFile(droppedFile)) {
+      setFile(droppedFile);
+      // Supprimer l'extension pour le titre
+      const nameWithoutExt = droppedFile.name.replace(/\.[^/.]+$/, "");
+      setTitle(nameWithoutExt);
+    }
+  }, []);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -107,9 +124,9 @@ export function FileUploadForm({
     // TEMPORAIREMENT DÉSACTIVÉ: pdfjs-dist cause des erreurs webpack dans Next.js 15
     // Solution temporaire: envoyer le PDF au serveur sans extraction préalable
     // Le serveur essaiera d'extraire avec pdf-parse
-    console.log('⚠️ Extraction côté client désactivée temporairement');
-    console.log('Le serveur va tenter l\'extraction avec pdf-parse...');
-    return '';
+    console.log("⚠️ Extraction côté client désactivée temporairement");
+    console.log("Le serveur va tenter l'extraction avec pdf-parse...");
+    return "";
   };
 
   const uploadFile = async () => {
@@ -119,18 +136,10 @@ export function FileUploadForm({
 
     try {
       let fileToUpload = file;
-      let extractedText = '';
-
-      console.log('🔄 Début du processus d\'upload:', {
-        fileName: file.name,
-        fileSize: file.size,
-        fileType: file.type,
-        spaceId: spaceId
-      });
+      let extractedText = "";
 
       // Convertir le fichier en PDF si ce n'est pas déjà un PDF
       if (file.type !== "application/pdf") {
-        console.log('🔄 Conversion en PDF requise pour:', file.type);
         const convertFormData = new FormData();
         convertFormData.append("file", file);
 
@@ -141,8 +150,7 @@ export function FileUploadForm({
 
         if (!convertResponse.ok) {
           const data = await convertResponse.json();
-          console.error('❌ Erreur de conversion:', data);
-          throw new Error(data.error || "Erreur lors de la conversion du fichier");
+          throw new Error(data.error || "Erreur lors de la conversion");
         }
 
         // Créer un nouveau fichier PDF à partir de la réponse
@@ -156,57 +164,41 @@ export function FileUploadForm({
         }) as File;
 
         fileToUpload = pdfFile;
-        console.log('✅ Conversion réussie, nouveau fichier:', fileName);
       }
 
       // Extraire le texte côté client
-      console.log('Tentative d\'extraction côté client...');
+      console.log("Tentative d'extraction côté client...");
       extractedText = await extractTextFromPDF(fileToUpload);
-      console.log('Résultat extraction client:', extractedText.length, 'caractères');
+      console.log(
+        "Résultat extraction client:",
+        extractedText.length,
+        "caractères"
+      );
 
       // Upload du fichier
-      setCurrentStep('uploading');
-      console.log('🔄 Préparation de l\'upload vers:', `/api/spaces/${spaceId}/notes`);
-      
+      setCurrentStep("uploading");
       const formData = new FormData();
       formData.append("file", fileToUpload);
       formData.append("title", title || file.name.replace(/\.[^/.]+$/, ""));
       formData.append("extractedText", extractedText);
+      formData.append("language", lang);
 
-      console.log('🔄 Envoi de la requête d\'upload...');
       const response = await fetch(`/api/spaces/${spaceId}/notes`, {
         method: "POST",
         body: formData,
       });
 
-      console.log('📝 Réponse upload reçue:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-        url: response.url
-      });
-
       if (!response.ok) {
-        let errorData;
-        try {
-          errorData = await response.json();
-        } catch {
-          errorData = { error: `Erreur HTTP ${response.status}: ${response.statusText}` };
-        }
-        console.error('❌ Erreur de l\'API d\'upload:', errorData);
-        throw new Error(errorData.error || "Erreur lors de l'upload du fichier vers le serveur");
+        const data = await response.json();
+        throw new Error(data.error || "Erreur lors de l'upload");
       }
 
       const data = await response.json();
-      console.log('✅ Upload réussi, note créée:', data.id);
-      setCurrentStep('uploaded');
+      setCurrentStep("uploaded");
       return data.id;
     } catch (err) {
-      console.error('❌ Erreur dans uploadFile:', err);
-      const errorMessage = err instanceof Error ? err.message : "Erreur serveur inconnue";
-      console.error('❌ Message d\'erreur:', errorMessage);
-      setError(errorMessage);
-      setCurrentStep('error');
+      setError(err instanceof Error ? err.message : "Erreur serveur");
+      setCurrentStep("error");
       return null;
     }
   };
@@ -215,7 +207,7 @@ export function FileUploadForm({
     setFile(null);
     setTitle("");
     setError("");
-    setCurrentStep('idle');
+    setCurrentStep("idle");
   };
 
   const handleVisualize = async () => {
@@ -223,7 +215,7 @@ export function FileUploadForm({
 
     // Upload le fichier sans génération
     const noteId = await uploadFile();
-    
+
     if (noteId) {
       toast.success("Document enregistré avec succès!");
       handleCancel();
@@ -239,65 +231,38 @@ export function FileUploadForm({
     try {
       // Étape 1: Upload du fichier avec extraction
       const noteId = await uploadFile();
-      
+
       if (!noteId) {
-        throw new Error('L\'upload du fichier a échoué. Vérifiez le format du fichier et votre connexion.');
+        throw new Error("Erreur lors de l'upload du fichier");
       }
 
       // Étape 2: Génération avec l'IA
-      setCurrentStep('generating');
-      console.log('🤖 Début de la génération de notes pour noteId:', noteId);
-      
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 minutes timeout
-      
-      const response = await fetch('/api/ai/generate-notes', {
-        method: 'POST',
+      setCurrentStep("generating");
+      const response = await fetch("/api/ai/generate-notes", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ noteId }),
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      console.log('📝 Réponse génération reçue:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok
+        body: JSON.stringify({ noteId, language: lang }),
       });
 
       if (!response.ok) {
         const data = await response.json();
-        console.error('❌ Erreur de génération:', data);
-        throw new Error(data.error || 'Erreur lors de la génération des notes par l\'IA');
+        throw new Error(data.error || "Erreur lors de la génération");
       }
 
-      console.log('✅ Génération réussie');
-      setCurrentStep('completed');
-      toast.success('Notes générées avec succès!');
-      
+      setCurrentStep("completed");
+      toast.success("Notes générées avec succès!");
+
       // Attendre un peu pour montrer le succès, puis fermer
       setTimeout(() => {
         handleCancel();
         onUploadComplete?.();
       }, 1500);
     } catch (err) {
-      console.error('❌ Erreur dans handleGenerate:', err);
-      
-      let errorMessage = 'Erreur serveur';
-      if (err instanceof Error) {
-        if (err.name === 'AbortError') {
-          errorMessage = 'La génération de notes a pris trop de temps (>2 min). Vérifiez si la note a été créée dans l\'espace.';
-        } else {
-          errorMessage = err.message;
-        }
-      }
-      
-      setError(errorMessage);
-      setCurrentStep('error');
-      toast.error(errorMessage);
+      setError(err instanceof Error ? err.message : "Erreur serveur");
+      setCurrentStep("error");
+      toast.error(err instanceof Error ? err.message : "Erreur");
     }
   };
 
@@ -391,7 +356,7 @@ export function FileUploadForm({
                 )}
               </p>
             </div>
-            {currentStep === 'idle' && (
+            {currentStep === "idle" && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -410,74 +375,110 @@ export function FileUploadForm({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Titre de la note..."
-              disabled={currentStep !== 'idle'}
+              disabled={currentStep !== "idle"}
             />
+          </div>
+          <div className="flex items-center gap-2 text-sm text-foreground">
+            <Globe className="h-4 w-4 text-muted-foreground" />
+            <select
+              className="bg-transparent focus:outline-none cursor-pointer"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as "FR" | "EN" | "ES")}
+              disabled={currentStep !== "idle"}
+            >
+              <option value="FR">Français</option>
+              <option value="EN">English</option>
+              <option value="ES">Español</option>
+            </select>
           </div>
 
           {error && <p className="text-sm text-red-500">{error}</p>}
 
           {/* Affichage des étapes de progression */}
-          {currentStep !== 'idle' && currentStep !== 'error' && (
+          {currentStep !== "idle" && currentStep !== "error" && (
             <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
               <h4 className="text-sm font-medium mb-3">Progression :</h4>
-              
+
               {/* Étape 1: Extraction */}
               <div className="flex items-center gap-3">
-                {currentStep === 'extracting' ? (
+                {currentStep === "extracting" ? (
                   <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
-                ) : ['extracted', 'uploading', 'uploaded', 'generating', 'completed'].includes(currentStep) ? (
+                ) : [
+                    "extracted",
+                    "uploading",
+                    "uploaded",
+                    "generating",
+                    "completed",
+                  ].includes(currentStep) ? (
                   <Check className="h-5 w-5 text-green-500" />
                 ) : (
                   <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/30" />
                 )}
-                <span className={`text-sm ${
-                  ['extracted', 'uploading', 'uploaded', 'generating', 'completed'].includes(currentStep)
-                    ? 'text-foreground font-medium'
-                    : currentStep === 'extracting'
-                    ? 'text-blue-500 font-medium'
-                    : 'text-muted-foreground'
-                }`}>
+                <span
+                  className={`text-sm ${
+                    [
+                      "extracted",
+                      "uploading",
+                      "uploaded",
+                      "generating",
+                      "completed",
+                    ].includes(currentStep)
+                      ? "text-foreground font-medium"
+                      : currentStep === "extracting"
+                      ? "text-blue-500 font-medium"
+                      : "text-muted-foreground"
+                  }`}
+                >
                   Extraction du texte
                 </span>
               </div>
 
               {/* Étape 2: Upload */}
               <div className="flex items-center gap-3">
-                {currentStep === 'uploading' ? (
+                {currentStep === "uploading" ? (
                   <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
-                ) : ['uploaded', 'generating', 'completed'].includes(currentStep) ? (
+                ) : ["uploaded", "generating", "completed"].includes(
+                    currentStep
+                  ) ? (
                   <Check className="h-5 w-5 text-green-500" />
                 ) : (
                   <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/30" />
                 )}
-                <span className={`text-sm ${
-                  ['uploaded', 'generating', 'completed'].includes(currentStep)
-                    ? 'text-foreground font-medium'
-                    : currentStep === 'uploading'
-                    ? 'text-blue-500 font-medium'
-                    : 'text-muted-foreground'
-                }`}>
+                <span
+                  className={`text-sm ${
+                    ["uploaded", "generating", "completed"].includes(
+                      currentStep
+                    )
+                      ? "text-foreground font-medium"
+                      : currentStep === "uploading"
+                      ? "text-blue-500 font-medium"
+                      : "text-muted-foreground"
+                  }`}
+                >
                   Enregistrement du document
                 </span>
               </div>
 
               {/* Étape 3: Génération (seulement pour Générer) */}
-              {(currentStep === 'generating' || currentStep === 'completed') && (
+              {(currentStep === "generating" ||
+                currentStep === "completed") && (
                 <div className="flex items-center gap-3">
-                  {currentStep === 'generating' ? (
+                  {currentStep === "generating" ? (
                     <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
-                  ) : currentStep === 'completed' ? (
+                  ) : currentStep === "completed" ? (
                     <Check className="h-5 w-5 text-green-500" />
                   ) : (
                     <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/30" />
                   )}
-                  <span className={`text-sm ${
-                    currentStep === 'completed'
-                      ? 'text-foreground font-medium'
-                      : currentStep === 'generating'
-                      ? 'text-blue-500 font-medium'
-                      : 'text-muted-foreground'
-                  }`}>
+                  <span
+                    className={`text-sm ${
+                      currentStep === "completed"
+                        ? "text-foreground font-medium"
+                        : currentStep === "generating"
+                        ? "text-blue-500 font-medium"
+                        : "text-muted-foreground"
+                    }`}
+                  >
                     Génération des notes avec l'IA
                   </span>
                 </div>
@@ -485,7 +486,7 @@ export function FileUploadForm({
             </div>
           )}
 
-          {currentStep === 'idle' && (
+          {currentStep === "idle" && (
             <>
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">
@@ -495,7 +496,7 @@ export function FileUploadForm({
                   <Button
                     variant="outline"
                     onClick={handleVisualize}
-                    disabled={currentStep !== 'idle'}
+                    disabled={currentStep !== "idle"}
                     className="gap-2"
                   >
                     <Eye className="h-4 w-4" />
@@ -503,7 +504,7 @@ export function FileUploadForm({
                   </Button>
                   <Button
                     onClick={handleGenerate}
-                    disabled={currentStep !== 'idle'}
+                    disabled={currentStep !== "idle"}
                     className="gap-2"
                   >
                     <Sparkles className="h-4 w-4" />
@@ -511,12 +512,22 @@ export function FileUploadForm({
                   </Button>
                 </div>
                 <div className="text-xs text-muted-foreground space-y-1 pt-2">
-                  <p>• <strong>Visualiser</strong> : Enregistre le PDF pour consultation ultérieure</p>
-                  <p>• <strong>Générer</strong> : Enregistre et crée des notes structurées avec l'IA</p>
+                  <p>
+                    • <strong>Visualiser</strong> : Enregistre le PDF pour
+                    consultation ultérieure
+                  </p>
+                  <p>
+                    • <strong>Générer</strong> : Enregistre et crée des notes
+                    structurées avec l'IA
+                  </p>
                 </div>
               </div>
 
-              <Button variant="outline" onClick={handleCancel} className="w-full">
+              <Button
+                variant="outline"
+                onClick={handleCancel}
+                className="w-full"
+              >
                 Annuler
               </Button>
             </>
