@@ -8,16 +8,18 @@ datasource db {
 }
 
 model User {
-  id           String            @id
-  email        String            @unique
-  firstName    String?
-  lastName     String?
-  imageUrl     String?
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
-  spaces       Space[]           @relation("UserSpaces")
-  invitations  SpaceInvitation[] @relation("UserInvitations")
-  sharedSpaces SpaceShare[]      @relation("SharedWithUser")
+  id             String            @id
+  email          String            @unique
+  firstName      String?
+  lastName       String?
+  imageUrl       String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  createdQuizzes Quiz[]            @relation("QuizCreator")
+  quizAttempts   QuizAttempt[]     @relation("QuizAttempts")
+  spaces         Space[]           @relation("UserSpaces")
+  invitations    SpaceInvitation[] @relation("UserInvitations")
+  sharedSpaces   SpaceShare[]      @relation("SharedWithUser")
 }
 
 model Space {
@@ -30,6 +32,7 @@ model Space {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
   notes       Note[]
+  quizzes     Quiz[]
   user        User              @relation("UserSpaces", fields: [userId], references: [id], onDelete: Cascade)
   invitations SpaceInvitation[]
   shares      SpaceShare[]
@@ -82,8 +85,84 @@ model Note {
   updatedAt      DateTime @updatedAt
   generatedNotes String?
   space          Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  quizzes        Quiz[]
+  language      SupportedLanguage     @default(FR)
 
   @@index([spaceId])
+}
+
+model Quiz {
+  id            String         @id @default(cuid())
+  name          String
+  description   String?
+  difficulty    Difficulty     @default(MEDIUM)
+  language      SupportedLanguage     @default(FR)
+  academicLevel AcademicLevel  @default(COLLEGIAL)
+  spaceId       String
+  noteId        String?
+  createdBy     String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  creator       User           @relation("QuizCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+  note          Note?          @relation(fields: [noteId], references: [id])
+  space         Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  attempts      QuizAttempt[]
+  questions     QuizQuestion[]
+
+  @@index([spaceId])
+  @@index([noteId])
+  @@index([createdBy])
+}
+
+model QuizQuestion {
+  id            String       @id @default(cuid())
+  quizId        String
+  type          QuestionType
+  question      String
+  options       String?
+  correctAnswer String
+  explanation   String?
+  points        Int          @default(1)
+  orderIndex    Int
+  answers       QuizAnswer[]
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id           String       @id @default(cuid())
+  quizId       String
+  userId       String
+  score        Float?
+  totalPoints  Int?
+  earnedPoints Int?
+  liveFeedback Boolean      @default(false)
+  startedAt    DateTime     @default(now())
+  completedAt  DateTime?
+  answers      QuizAnswer[]
+  quiz         Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user         User         @relation("QuizAttempts", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+  @@index([userId])
+}
+
+model QuizAnswer {
+  id         String       @id @default(cuid())
+  attemptId  String
+  questionId String
+  userAnswer String
+  isCorrect  Boolean?
+  feedback   String?
+  answeredAt DateTime     @default(now())
+  grade      Int?
+  attempt    QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
 }
 
 enum ShareRole {
@@ -98,3 +177,32 @@ enum InvitationStatus {
   DECLINED
   EXPIRED
 }
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  SHORT_ANSWER
+  TRUE_FALSE
+  LONG_ANSWER
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  DIFFICULT
+  EXPERT
+}
+
+enum AcademicLevel {
+  PRIMARY
+  ELEMENTARY
+  COLLEGIAL
+  BACHELOR
+  MASTER
+  DOCTORATE
+}
+enum SupportedLanguage {
+   FR
+   EN
+   ES
+}
+

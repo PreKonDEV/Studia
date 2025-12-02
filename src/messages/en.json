@@ -1,0 +1,159 @@
+{
+  "landing": {
+    "brand": "Studia",
+    "nav": {
+      "features": "Features",
+      "how": "How it works",
+      "stack": "Tech stack"
+    },
+    "hero": {
+      "title": "AI-powered study notes",
+      "subtitle": "Turn your lecture recordings, textbooks, and notes into powerful study material with our next-gen AI assistant.",
+      "signedInGreeting": "Welcome!",
+      "dashboardCta": "Go to my dashboard",
+      "startCta": "Start for free",
+      "signInCta": "Sign in"
+    },
+    "features": {
+      "title": "All the features",
+      "subtitle": "Built to transform the way you study and maximize your learning potential.",
+      "items": [
+        {
+          "title": "AI-generated notes",
+          "description": "Turn raw text or PDFs into clear, structured study notes in one click. Our AI analyzes and organizes content for optimal understanding.",
+          "iconKey": "bot"
+        },
+        {
+          "title": "PDF import & extraction",
+          "description": "Upload textbooks or PDFs and instantly convert them into editable study notes with impressive accuracy.",
+          "iconKey": "fileText"
+        },
+        {
+          "title": "Word & PowerPoint import",
+          "description": "Upload your Word or PowerPoint documents seamlessly.",
+          "iconKey": "files"
+        },
+        {
+          "title": "Generate quizzes",
+          "description": "Create quizzes to practice before your exam.",
+          "iconKey": "quiz"
+        },
+        {
+          "title": "Workspaces",
+          "description": "Create dedicated spaces for each subject or project with automatic organization and collaboration tools.",
+          "iconKey": "clock"
+        },
+        {
+          "title": "Built-in security",
+          "description": "Clerk auth, user roles, and best practices out of the box.",
+          "iconKey": "shield"
+        }
+      ]
+    },
+    "how": {
+      "title": "How it works",
+      "subtitle": "Studia streamlines your study flow in just a few steps. Start creating smart notes in under 5 minutes.",
+      "steps": [
+        {
+          "title": "Create an account",
+          "description": "Sign up in seconds with secure authentication—no complex setup required."
+        },
+        {
+          "title": "Import your documents",
+          "description": "Upload PDFs, lecture recordings, or handwritten notes. Supported formats: PDF, DOCX, TXT, and more."
+        },
+        {
+          "title": "Let AI do the work",
+          "description": "Our advanced AI analyzes your documents and turns them into structured notes, summaries, and key takeaways."
+        },
+        {
+          "title": "Study smarter",
+          "description": "Use enhanced notes with interactive quizzes, automatic summaries, and review tools."
+        },
+        {
+          "title": "Track your progress",
+          "description": "Monitor study habits, knowledge growth, and get personalized recommendations."
+        }
+      ]
+    },
+    "stack": {
+      "eyebrow": "Languages/Frameworks used",
+      "title": "Built with top technologies",
+      "subtitle": "Studia relies on a modern, proven stack to ensure performance, security, and scalability.",
+      "technologies": [
+        {
+          "name": "Next.js 14",
+          "category": "Frontend",
+          "description": "Modern React framework with App Router and advanced optimizations.",
+          "iconKey": "triangle"
+        },
+        {
+          "name": "React 18",
+          "category": "Frontend",
+          "description": "UI library with Server Components and Suspense.",
+          "iconKey": "react"
+        },
+        {
+          "name": "TypeScript",
+          "category": "Languages",
+          "description": "Static typing for safer, maintainable development.",
+          "iconKey": "type"
+        },
+        {
+          "name": "Tailwind CSS",
+          "category": "Styling",
+          "description": "Utility-first CSS framework for fast, consistent design.",
+          "iconKey": "wind"
+        },
+        {
+          "name": "Prisma ORM",
+          "category": "Database",
+          "description": "Modern ORM with type-safety and automated migrations.",
+          "iconKey": "database"
+        },
+        {
+          "name": "PostgreSQL",
+          "category": "Database",
+          "description": "Robust, high-performance relational database.",
+          "iconKey": "database"
+        },
+        {
+          "name": "Claude AI (Anthropic)",
+          "category": "AI/ML",
+          "description": "Advanced generative AI for analysis and content creation.",
+          "iconKey": "listChecks"
+        },
+        {
+          "name": "Clerk Auth",
+          "category": "Security",
+          "description": "Secure authentication with user management.",
+          "iconKey": "userCheck"
+        },
+        {
+          "name": "Vercel",
+          "category": "Hosting",
+          "description": "Deployment platform with global CDN and great performance.",
+          "iconKey": "triangle"
+        },
+        {
+          "name": "Framer Motion",
+          "category": "Animations",
+          "description": "Smooth animations and advanced user interactions.",
+          "iconKey": "move"
+        },
+        {
+          "name": "PDF.js",
+          "category": "Processing",
+          "description": "Client-side PDF handling and text extraction.",
+          "iconKey": "fileText"
+        },
+        {
+          "name": "Lucide Icons",
+          "category": "Design",
+          "description": "Modern, cohesive icon library.",
+          "iconKey": "smile"
+        }
+      ]
+    }
+  }
+}

@@ -29,7 +29,7 @@ export function PdfViewerModal({
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <FileText className="h-4 w-4" />
-          Voir le PDF
+          Voir l'original
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-5xl max-h-[90vh] p-0">

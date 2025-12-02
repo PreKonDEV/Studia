@@ -1,11 +1,10 @@
+"use client";
+
 import React from "react";
 import {
   Code,
-  Server,
   Database,
-  BrainCircuit,
-  Shield,
-  GitMerge,
+  ListChecks,
   Triangle,
   Move,
   FileText,
@@ -16,94 +15,30 @@ import {
 } from "lucide-react";
 
 import { FaReact } from "react-icons/fa";
+import { useTranslations } from "next-intl";
 
 type Technology = {
   name: string;
   category: string;
   description: string;
-  icon: React.ElementType;
+  iconKey: keyof typeof ICONS;
+  icon?: React.ElementType;
   iconColor?: string;
 };
 
-const technologies: Technology[] = [
-  {
-    name: "Next.js 14",
-    category: "Frontend",
-    description:
-      "Framework React moderne avec App Router et optimisations avancées.",
-    icon: Triangle,
-  },
-  {
-    name: "React 18",
-    category: "Frontend",
-    description: "Bibliothèque UI avec Server Components et Suspense.",
-    icon: FaReact,
-    iconColor: "text-blue-400",
-  },
-  {
-    name: "TypeScript",
-    category: "Languages",
-    description:
-      "Typage statique pour un développement plus sûr et maintenable.",
-    icon: Type,
-  },
-  {
-    name: "Tailwind CSS",
-    category: "Styling",
-    description: "Framework CSS utilitaire pour un design rapide et cohérent.",
-    icon: Wind,
-  },
-  {
-    name: "Prisma ORM",
-    category: "Database",
-    description: "ORM moderne avec type-safety et migrations automatiques.",
-    icon: Database,
-  },
-  {
-    name: "PostgreSQL",
-    category: "Database",
-    description: "Base de données relationnelle robuste et performante.",
-    icon: Database,
-  },
-  {
-    name: "Claude AI (Anthropic)",
-    category: "AI/ML",
-    description:
-      "IA générative avancée pour l'analyse et la génération de contenu.",
-    icon: BrainCircuit,
-  },
-  {
-    name: "Clerk Auth",
-    category: "Security",
-    description: "Authentification sécurisée avec gestion des utilisateurs.",
-    icon: UserCheck,
-  },
-  {
-    name: "Vercel",
-    category: "Hosting",
-    description:
-      "Platform de déploiement avec CDN global et performances optimales.",
-    icon: Triangle,
-  },
-  {
-    name: "Framer Motion",
-    category: "Animations",
-    description: "Animations fluides et interactions utilisateur avancées.",
-    icon: Move,
-  },
-  {
-    name: "PDF.js",
-    category: "Processing",
-    description: "Traitement et extraction de contenu PDF côté client.",
-    icon: FileText,
-  },
-  {
-    name: "Lucide Icons",
-    category: "Design",
-    description: "Bibliothèque d'icônes moderne et cohérente.",
-    icon: Smile,
-  },
-];
+const ICONS = {
+  triangle: Triangle,
+  react: FaReact,
+  type: Type,
+  wind: Wind,
+  database: Database,
+  listChecks: ListChecks,
+  userCheck: UserCheck,
+  move: Move,
+  fileText: FileText,
+  smile: Smile,
+  code: Code,
+};
 
 const CategoryBadge = ({ text }: { text: string }) => (
   <span className="ml-2 bg-landingpage text-white px-2 py-0.5 rounded-full text-xs font-medium">
@@ -112,19 +47,27 @@ const CategoryBadge = ({ text }: { text: string }) => (
 );
 
 export default function StackLandingpage() {
+  const t = useTranslations("landing.stack");
+  const technologies =
+    (t.raw("technologies") as Technology[])?.map((tech) => ({
+      ...tech,
+      icon: ICONS[tech.iconKey] ?? Code,
+      iconColor:
+        tech.iconKey === "react" ? "text-blue-400" : "text-landingpage",
+    })) ?? [];
+
   return (
     <section className="text-foreground py-20 sm:py-28" id="stack">
       <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <span className="text-sm font-semibold text-primary uppercase tracking-wider">
-            Les langages/Framework utilisés
+            {t("eyebrow")}
           </span>
           <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-landingpage">
-            Construit avec les meilleures technologies
+            {t("title")}
           </h2>
           <p className="mt-6 text-lg max-w-3xl mx-auto text-muted-foreground">
-            Studia utilise une stack technologique moderne et éprouvée pour
-            garantir performance, sécurité et évolutivité.
+            {t("subtitle")}
           </p>
         </div>
 

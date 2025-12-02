@@ -42,6 +42,7 @@ export async function GET(
             filename: true,
             fileSize: true,
             mimeType: true,
+            language: true,
             createdAt: true,
             updatedAt: true,
           },
@@ -212,4 +213,3 @@ export async function DELETE(
     );
   }
 }
-

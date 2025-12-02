@@ -12,6 +12,7 @@ import {
   Share2,
   Sparkles,
   Loader2,
+  ListChecks,
 } from "lucide-react";
 import {
   Card,
@@ -33,6 +34,9 @@ import { AddNoteDialog } from "@/components/add-note-dialog";
 import { SpaceShare } from "@/components/space-share";
 import { MarkdownNoteViewer } from "@/components/markdown-note-viewer";
 import { PdfViewerModal } from "@/components/pdf-viewer-modal";
+import { CreateQuizDialog } from "@/components/create-quiz-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,10 +58,24 @@ type Note = {
   filename: string;
   fileSize: number;
   mimeType: string;
+  language?: string;
   extractedText?: string | null;
   generatedNotes?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+type Quiz = {
+  id: string;
+  name: string;
+  description?: string | null;
+  difficulty: string;
+  academicLevel: string;
+  language?: string;
+  noteId?: string | null;
+  note?: { title: string } | null;
+  _count: { questions: number };
+  createdAt: string;
 };
 
 type Space = {
@@ -71,6 +89,12 @@ type Space = {
   userRole: "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
 };
 
+const LANGUAGE_LABELS: Record<string, string> = {
+  FR: "Français",
+  EN: "English",
+  ES: "Español",
+};
+
 export default function SpacePage({
   params,
 }: {
@@ -79,14 +103,17 @@ export default function SpacePage({
   const { spaceId } = React.use(params);
   const router = useRouter();
   const [space, setSpace] = useState<Space | null>(null);
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+  const [quizToDelete, setQuizToDelete] = useState<Quiz | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [viewingNote, setViewingNote] = useState<Note | null>(null);
   const [deleteSpaceOpen, setDeleteSpaceOpen] = useState(false);
   const [deletingSpace, setDeletingSpace] = useState(false);
   const [loadingNoteDetails, setLoadingNoteDetails] = useState(false);
+  const [activeTab, setActiveTab] = useState("notes");
 
   const fetchSpace = async () => {
     try {
@@ -104,8 +131,21 @@ export default function SpacePage({
     }
   };
 
+  const fetchQuizzes = async () => {
+    try {
+      const response = await fetch(`/api/spaces/${spaceId}/quizzes`);
+      if (response.ok) {
+        const data = await response.json();
+        setQuizzes(data);
+      }
+    } catch (error) {
+      console.error("Erreur lors du chargement des quiz:", error);
+    }
+  };
+
   useEffect(() => {
     fetchSpace();
+    fetchQuizzes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spaceId]);
 
@@ -140,6 +180,29 @@ export default function SpacePage({
     }
   };
 
+  const handleDeleteQuiz = async () => {
+    if (!quizToDelete) return;
+
+    setDeleting(true);
+    try {
+      const response = await fetch(
+        `/api/spaces/${spaceId}/quizzes/${quizToDelete.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (response.ok) {
+        setQuizToDelete(null);
+        fetchQuizzes();
+      }
+    } catch (error) {
+      console.error("Erreur lors de la suppression du quiz:", error);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const handleDeleteSpace = async () => {
     setDeletingSpace(true);
     try {
@@ -168,24 +231,29 @@ export default function SpacePage({
   const handleViewNote = async (note: Note) => {
     // Si la note a potentiellement des notes générées, recharger les détails complets
     if (note.generatedNotes !== undefined && note.generatedNotes !== null) {
-      console.log('Note a déjà generatedNotes, affichage direct');
+      console.log("Note a déjà generatedNotes, affichage direct");
       setViewingNote(note);
     } else {
       // Recharger les détails complets de la note
-      console.log('Rechargement des détails complets de la note...');
+      console.log("Rechargement des détails complets de la note...");
       setLoadingNoteDetails(true);
       try {
-        const response = await fetch(`/api/spaces/${spaceId}/notes/${note.id}/details`);
+        const response = await fetch(
+          `/api/spaces/${spaceId}/notes/${note.id}/details`
+        );
         if (response.ok) {
           const fullNote = await response.json();
-          console.log('Note complète chargée, a generatedNotes?', !!fullNote.generatedNotes);
+          console.log(
+            "Note complète chargée, a generatedNotes?",
+            !!fullNote.generatedNotes
+          );
           setViewingNote(fullNote);
         } else {
           // Fallback: afficher la note telle quelle
           setViewingNote(note);
         }
       } catch (error) {
-        console.error('Erreur chargement détails:', error);
+        console.error("Erreur chargement détails:", error);
         setViewingNote(note);
       } finally {
         setLoadingNoteDetails(false);
@@ -252,9 +320,12 @@ export default function SpacePage({
               spaceId={spaceId}
               noteTitle={viewingNote.title}
             />
-            <Button variant="outline" onClick={() => handleDownload(viewingNote)}>
+            <Button
+              variant="outline"
+              onClick={() => handleDownload(viewingNote)}
+            >
               <Download className="mr-2 h-4 w-4" />
-              Télécharger PDF
+              Télécharger
             </Button>
             <Button
               variant="destructive"
@@ -266,7 +337,7 @@ export default function SpacePage({
           </div>
 
           {/* Visualiseur Markdown */}
-          <Card className="p-6">
+          <Card className="p-0">
             <MarkdownNoteViewer content={viewingNote.generatedNotes} />
           </Card>
         </div>
@@ -359,6 +430,13 @@ export default function SpacePage({
             </span>
           )}
           <div className="flex items-center gap-2">
+            {/* Quiz button for entire space */}
+            <CreateQuizDialog
+              spaceId={spaceId}
+              spaceName={space.name}
+              onQuizCreated={fetchQuizzes}
+            />
+
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" className="gap-2">
@@ -368,7 +446,9 @@ export default function SpacePage({
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Partager l&apos;espace &quot;{space.name}&quot;</DialogTitle>
+                  <DialogTitle>
+                    Partager l&apos;espace &quot;{space.name}&quot;
+                  </DialogTitle>
                 </DialogHeader>
                 <SpaceShare
                   spaceId={spaceId}
@@ -419,119 +499,269 @@ export default function SpacePage({
         </div>
       </div>
 
-      {/* Add Note Section */}
-      <div className="flex justify-center">
-        <AddNoteDialog
-          spaceId={spaceId}
-          onUploadComplete={handleUploadComplete}
-        />
-      </div>
+      {/* Tabs for Notes and Quizzes */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-2 max-w-md">
+          <TabsTrigger value="notes" className="flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Notes ({space.notes.length})
+          </TabsTrigger>
+          <TabsTrigger value="quizzes" className="flex items-center gap-2">
+            <ListChecks className="h-4 w-4" />
+            Quiz ({quizzes.length})
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Search and Notes List */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Rechercher dans vos notes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
+        <TabsContent value="notes" className="space-y-4 mt-4">
+          {/* Add Note Section */}
+          <div className="flex justify-center">
+            <AddNoteDialog
+              spaceId={spaceId}
+              onUploadComplete={handleUploadComplete}
             />
           </div>
-          <span className="text-sm text-muted-foreground whitespace-nowrap">
-            {filteredNotes?.length || 0} note
-            {filteredNotes?.length !== 1 ? "s" : ""}
-          </span>
-        </div>
 
-        {filteredNotes && filteredNotes.length === 0 ? (
-          <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">
-                {searchQuery
-                  ? "Aucune note trouvée"
-                  : "Aucune note dans ce space"}
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {filteredNotes?.map((note) => (
-              <Card key={note.id} className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <CardTitle className="text-lg truncate flex items-center gap-2">
-                        {note.title}
-                        {note.generatedNotes && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300">
-                            <Sparkles className="h-3 w-3" />
-                            Notes IA
-                          </span>
-                        )}
-                      </CardTitle>
-                      <CardDescription className="flex items-center gap-4 mt-2">
-                        <span>{note.filename}</span>
-                        <span>•</span>
-                        <span>
-                          {(note.fileSize / 1024 / 1024).toFixed(2)} MB
-                        </span>
-                        <span>•</span>
-                        <span>
-                          {formatDistanceToNow(new Date(note.createdAt), {
-                            addSuffix: true,
-                            locale: fr,
-                          })}
-                        </span>
-                      </CardDescription>
-                      {note.extractedText && searchQuery && (
-                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                          {note.extractedText.substring(0, 200)}...
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex gap-2 ml-4">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleViewNote(note)}
-                        disabled={loadingNoteDetails}
-                        title="Visualiser"
-                      >
-                        {loadingNoteDetails ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDownload(note)}
-                        title="Télécharger"
-                      >
-                        <Download className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setNoteToDelete(note)}
-                        title="Supprimer"
-                      >
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardHeader>
+          {/* Search and Notes List */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Rechercher dans vos notes..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <span className="text-sm text-muted-foreground whitespace-nowrap">
+                {filteredNotes?.length || 0} note
+                {filteredNotes?.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+
+            {filteredNotes && filteredNotes.length === 0 ? (
+              <Card className="border-dashed">
+                <CardContent className="flex flex-col items-center justify-center py-12">
+                  <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">
+                    {searchQuery
+                      ? "Aucune note trouvée"
+                      : "Aucune note dans ce space"}
+                  </p>
+                </CardContent>
               </Card>
-            ))}
+            ) : (
+              <div className="grid gap-4">
+                {filteredNotes?.map((note) => (
+                  <Card
+                    key={note.id}
+                    className="hover:shadow-md transition-shadow"
+                  >
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1 min-w-0">
+                          <CardTitle className="text-lg truncate flex items-center gap-2">
+                            {note.title}
+                            {note.generatedNotes && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300">
+                                <Sparkles className="h-3 w-3" />
+                                Notes IA
+                              </span>
+                            )}
+                          </CardTitle>
+                          <CardDescription className="flex items-center gap-4 mt-2">
+                            <span>{note.filename}</span>
+                            <span>•</span>
+                            <span>
+                              {(note.fileSize / 1024 / 1024).toFixed(2)} MB
+                            </span>
+                            <span>•</span>
+                            <span>
+                              {formatDistanceToNow(new Date(note.createdAt), {
+                                addSuffix: true,
+                                locale: fr,
+                              })}
+                            </span>
+                            <span>•</span>
+                            {note.language && (
+                              <Badge variant="outline" className="text-xs">
+                                {LANGUAGE_LABELS[note.language] ||
+                                  note.language}
+                              </Badge>
+                            )}
+                          </CardDescription>
+                          {note.extractedText && searchQuery && (
+                            <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
+                              {note.extractedText.substring(0, 200)}...
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex gap-2 ml-4">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleViewNote(note)}
+                            disabled={loadingNoteDetails}
+                            title="Visualiser"
+                          >
+                            {loadingNoteDetails ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </Button>
+                          <CreateQuizDialog
+                            spaceId={spaceId}
+                            noteId={note.id}
+                            noteName={note.title}
+                            onQuizCreated={fetchQuizzes}
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDownload(note)}
+                            title="Télécharger"
+                          >
+                            <Download className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setNoteToDelete(note)}
+                            title="Supprimer"
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </TabsContent>
 
-      {/* Delete Confirmation Dialog */}
+        <TabsContent value="quizzes" className="space-y-4 mt-4">
+          {quizzes.length === 0 ? (
+            <Card className="border-dashed">
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <ListChecks className="h-12 w-12 text-muted-foreground mb-4" />
+                <p className="text-muted-foreground mb-4">
+                  Aucun quiz dans cet espace
+                </p>
+                <CreateQuizDialog
+                  spaceId={spaceId}
+                  spaceName={space.name}
+                  onQuizCreated={fetchQuizzes}
+                />
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {quizzes.map((quiz) => (
+                <Card
+                  key={quiz.id}
+                  className="hover:shadow-md transition-shadow"
+                >
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <CardTitle className="text-lg truncate flex items-center gap-2">
+                          {quiz.name}
+                          <Badge variant="secondary" className="text-xs">
+                            {quiz._count.questions} question
+                            {quiz._count.questions !== 1 ? "s" : ""}
+                          </Badge>
+                        </CardTitle>
+                        <CardDescription className="flex items-center gap-4 mt-2 flex-wrap">
+                          <span className="capitalize">
+                            {quiz.difficulty === "easy" && "Facile"}
+                            {quiz.difficulty === "medium" && "Moyen"}
+                            {quiz.difficulty === "difficult" && "Difficile"}
+                            {quiz.difficulty === "expert" && "Expert"}
+                          </span>
+
+                          {/* <span>•</span> */}
+
+                          <span className="capitalize">
+                            {quiz.academicLevel === "primary" && "Primaire"}
+                            {quiz.academicLevel === "elementary" &&
+                              "Secondaire"}
+                            {quiz.academicLevel === "collegial" && "Collégial"}
+                            {quiz.academicLevel === "bachelor" &&
+                              "Baccalauréat"}
+                            {quiz.academicLevel === "master" && "Maîtrise"}
+                            {quiz.academicLevel === "doctorate" && "Doctorat"}
+                          </span>
+
+                          {/* <span>•</span> */}
+
+                          {quiz.note && (
+                            <>
+                              <span className="text-xs bg-muted px-2 py-0.5 rounded">
+                                Basé sur: {quiz.note.title}
+                              </span>
+                              <span>•</span>
+                            </>
+                          )}
+
+                          {quiz.language && (
+                            <>
+                              <Badge variant="outline" className="text-xs">
+                                {LANGUAGE_LABELS[quiz.language] ||
+                                  quiz.language}
+                              </Badge>
+                              <span>•</span>
+                            </>
+                          )}
+
+                          <span>
+                            {formatDistanceToNow(new Date(quiz.createdAt), {
+                              addSuffix: true,
+                              locale: fr,
+                            })}
+                          </span>
+                        </CardDescription>
+                        {quiz.description && (
+                          <>
+                            <span>•</span>
+                            <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
+                              {quiz.description}
+                            </p>
+                          </>
+                        )}
+                      </div>
+                      <div className="flex gap-2 ml-4">
+                        <Button
+                          variant="default"
+                          size="sm"
+                          onClick={() =>
+                            router.push(`/dashboard/${spaceId}/quiz/${quiz.id}`)
+                          }
+                        >
+                          <ListChecks className="mr-2 h-4 w-4" />
+                          Commencer
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setQuizToDelete(quiz)}
+                          title="Supprimer"
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+
+      {/* Delete Note Confirmation Dialog */}
       <AlertDialog
         open={!!noteToDelete}
         onOpenChange={() => setNoteToDelete(null)}
@@ -548,6 +778,33 @@ export default function SpacePage({
             <AlertDialogCancel disabled={deleting}>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
+              disabled={deleting}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              {deleting ? "Suppression..." : "Supprimer"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Quiz Confirmation Dialog */}
+      <AlertDialog
+        open={!!quizToDelete}
+        onOpenChange={() => setQuizToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer ce quiz ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Êtes-vous sûr de vouloir supprimer le quiz &ldquo;
+              {quizToDelete?.name}
+              &rdquo; ? Cette action est irréversible.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteQuiz}
               disabled={deleting}
               className="bg-red-500 hover:bg-red-600"
             >

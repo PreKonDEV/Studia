@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { noteId, maxLength = 200 } = body;
+    const { noteId, maxLength = 200, language } = body;
 
     if (!noteId) {
       return NextResponse.json(
@@ -79,10 +79,13 @@ export async function POST(request: NextRequest) {
     const MAX_TEXT_LENGTH = 50000; // ~12,500 tokens
     const textToProcess = note.extractedText.slice(0, MAX_TEXT_LENGTH);
 
+    const targetLanguage = (language || note.language || 'EN') as string;
+
     // Generate summary using Claude
     const generatedSummary = await generateSummaryFromPDF(
       textToProcess,
-      maxLength
+      maxLength,
+      targetLanguage
     );
 
     return NextResponse.json({
@@ -102,4 +105,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
