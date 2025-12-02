@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 const steps = [
   {
     id: 1,
@@ -47,20 +51,27 @@ const steps = [
 ];
 
 export default function ProcessStepper() {
+  const t = useTranslations("landing.how");
+  const translatedSteps =
+    t
+      .raw("steps")
+      ?.map((step: { title: string; description: string }, index: number) => ({
+        ...step,
+        id: index + 1,
+      })) ?? steps;
+
   return (
     <section className="p-8 " id={"how"}>
       <h2 className="text-4xl font-bold text-center sm:text-5xl text-landingpage">
-        Comment ça marche
+        {t("title")}
       </h2>
       <p className="mt-5 text-center text-gray-600 dark:text-gray-300 mb-12">
-        Studia simplifie votre processus d'étude en quelques étapes simples.
-        <br />
-        Commencez à créer des notes intelligentes en moins de 5 minutes.
+        {t("subtitle")}
       </p>
 
       {/* Le conteneur principal du Stepper */}
       <ol className="relative border-l border-gray-200 dark:border-gray-700 max-w-2xl mx-auto">
-        {steps.map((step) => (
+        {translatedSteps.map((step) => (
           <li key={step.id} className="mb-10 ml-10">
             {/* Le cercle numéroté */}
             <span

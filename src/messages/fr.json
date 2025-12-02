@@ -1,0 +1,159 @@
+{
+  "landing": {
+    "brand": "Studia",
+    "nav": {
+      "features": "Fonctionnalités",
+      "how": "Comment ça marche",
+      "stack": "Technologies"
+    },
+    "hero": {
+      "title": "Notes d'étude alimentées par l'IA",
+      "subtitle": "Transformez vos enregistrements de cours, manuels et notes en puissants supports d'étude grâce à notre assistant IA de nouvelle génération.",
+      "signedInGreeting": "Bienvenue !",
+      "dashboardCta": "Accéder à mon dashboard",
+      "startCta": "Commencer gratuitement",
+      "signInCta": "Se connecter"
+    },
+    "features": {
+      "title": "Toutes les fonctionnalités",
+      "subtitle": "Conçue pour transformer votre façon d'étudier et maximiser votre potentiel d'apprentissage.",
+      "items": [
+        {
+          "title": "Notes générées par l'IA",
+          "description": "Transformez du texte brut ou des PDF en supports d'étude clairs et complets en un simple clic. Notre IA analyse et structure le contenu pour une compréhension optimale.",
+          "iconKey": "bot"
+        },
+        {
+          "title": "Import et Extraction PDF",
+          "description": "Téléchargez des manuels ou documents en format PDF et convertissez-les instantanément en notes d'étude modifiables avec une précision remarquable.",
+          "iconKey": "fileText"
+        },
+        {
+          "title": "Import des documents Word et PowerPoint",
+          "description": "Téléverser vos documents Word et Powerpoint.",
+          "iconKey": "files"
+        },
+        {
+          "title": "Générer des quiz",
+          "description": "Générer des quiz afin de vous pratiquer avant votre examen.",
+          "iconKey": "quiz"
+        },
+        {
+          "title": "Espaces de Travail",
+          "description": "Créez des espaces dédiés pour chaque matière ou projet, avec une organisation automatique et des outils de collaboration.",
+          "iconKey": "clock"
+        },
+        {
+          "title": "Sécurité intégrée",
+          "description": "Auth Clerk, rôles utilisateurs et bonnes pratiques par défaut.",
+          "iconKey": "shield"
+        }
+      ]
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "subtitle": "Studia simplifie votre processus d'étude en quelques étapes simples. Commencez à créer des notes intelligentes en moins de 5 minutes.",
+      "steps": [
+        {
+          "title": "Créez un Compte",
+          "description": "Créez votre compte en quelques secondes grâce à notre système d'authentification sécurisé. Aucune configuration complexe requise."
+        },
+        {
+          "title": "Importez vos Documents",
+          "description": "Importez vos PDF, enregistrements de cours ou notes manuscrites. Formats supportés : PDF, DOCX, TXT, et plus."
+        },
+        {
+          "title": "Laissez l'IA Faire sa Magie",
+          "description": "Notre IA avancée analyse vos documents et les transforme en notes structurées, résumés et points clés."
+        },
+        {
+          "title": "Étudiez Plus Intelligemment",
+          "description": "Utilisez vos notes améliorées avec des quiz interactifs, des résumés automatiques et des outils de révision."
+        },
+        {
+          "title": "Suivez Votre Progression",
+          "description": "Surveillez vos habitudes d'étude, votre évolution des connaissances et obtenez des recommandations personnalisées."
+        }
+      ]
+    },
+    "stack": {
+      "eyebrow": "Les langages/Framework utilisés",
+      "title": "Construit avec les meilleures technologies",
+      "subtitle": "Studia utilise une stack technologique moderne et éprouvée pour garantir performance, sécurité et évolutivité.",
+      "technologies": [
+        {
+          "name": "Next.js 14",
+          "category": "Frontend",
+          "description": "Framework React moderne avec App Router et optimisations avancées.",
+          "iconKey": "triangle"
+        },
+        {
+          "name": "React 18",
+          "category": "Frontend",
+          "description": "Bibliothèque UI avec Server Components et Suspense.",
+          "iconKey": "react"
+        },
+        {
+          "name": "TypeScript",
+          "category": "Languages",
+          "description": "Typage statique pour un développement plus sûr et maintenable.",
+          "iconKey": "type"
+        },
+        {
+          "name": "Tailwind CSS",
+          "category": "Styling",
+          "description": "Framework CSS utilitaire pour un design rapide et cohérent.",
+          "iconKey": "wind"
+        },
+        {
+          "name": "Prisma ORM",
+          "category": "Database",
+          "description": "ORM moderne avec type-safety et migrations automatiques.",
+          "iconKey": "database"
+        },
+        {
+          "name": "PostgreSQL",
+          "category": "Database",
+          "description": "Base de données relationnelle robuste et performante.",
+          "iconKey": "database"
+        },
+        {
+          "name": "Claude AI (Anthropic)",
+          "category": "AI/ML",
+          "description": "IA générative avancée pour l'analyse et la génération de contenu.",
+          "iconKey": "listChecks"
+        },
+        {
+          "name": "Clerk Auth",
+          "category": "Security",
+          "description": "Authentification sécurisée avec gestion des utilisateurs.",
+          "iconKey": "userCheck"
+        },
+        {
+          "name": "Vercel",
+          "category": "Hosting",
+          "description": "Platform de déploiement avec CDN global et performances optimales.",
+          "iconKey": "triangle"
+        },
+        {
+          "name": "Framer Motion",
+          "category": "Animations",
+          "description": "Animations fluides et interactions utilisateur avancées.",
+          "iconKey": "move"
+        },
+        {
+          "name": "PDF.js",
+          "category": "Processing",
+          "description": "Traitement et extraction de contenu PDF côté client.",
+          "iconKey": "fileText"
+        },
+        {
+          "name": "Lucide Icons",
+          "category": "Design",
+          "description": "Bibliothèque d'icônes moderne et cohérente.",
+          "iconKey": "smile"
+        }
+      ]
+    }
+  }
+}

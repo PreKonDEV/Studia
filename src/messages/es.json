@@ -1,0 +1,159 @@
+{
+  "landing": {
+    "brand": "Studia",
+    "nav": {
+      "features": "Funciones",
+      "how": "Cómo funciona",
+      "stack": "Tecnologías"
+    },
+    "hero": {
+      "title": "Notas de estudio con IA",
+      "subtitle": "Convierte tus grabaciones de clase, libros y apuntes en material de estudio potente con nuestro asistente de IA de última generación.",
+      "signedInGreeting": "¡Bienvenido!",
+      "dashboardCta": "Ir a mi panel",
+      "startCta": "Empezar gratis",
+      "signInCta": "Iniciar sesión"
+    },
+    "features": {
+      "title": "Todas las funciones",
+      "subtitle": "Diseñado para transformar tu forma de estudiar y maximizar tu potencial de aprendizaje.",
+      "items": [
+        {
+          "title": "Notas generadas por IA",
+          "description": "Convierte texto o PDFs en apuntes claros y estructurados con un solo clic. Nuestra IA analiza y organiza el contenido para una comprensión óptima.",
+          "iconKey": "bot"
+        },
+        {
+          "title": "Importación y extracción PDF",
+          "description": "Sube libros o documentos en PDF y conviértelos al instante en notas editables con gran precisión.",
+          "iconKey": "fileText"
+        },
+        {
+          "title": "Importar Word y PowerPoint",
+          "description": "Sube tus documentos de Word o PowerPoint sin esfuerzo.",
+          "iconKey": "files"
+        },
+        {
+          "title": "Generar cuestionarios",
+          "description": "Crea cuestionarios para practicar antes del examen.",
+          "iconKey": "quiz"
+        },
+        {
+          "title": "Espacios de trabajo",
+          "description": "Crea espacios dedicados para cada materia o proyecto, con organización automática y colaboración.",
+          "iconKey": "clock"
+        },
+        {
+          "title": "Seguridad integrada",
+          "description": "Autenticación con Clerk, roles de usuario y buenas prácticas listas para usar.",
+          "iconKey": "shield"
+        }
+      ]
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "subtitle": "Studia simplifica tu estudio en pocos pasos. Crea apuntes inteligentes en menos de 5 minutos.",
+      "steps": [
+        {
+          "title": "Crea una cuenta",
+          "description": "Regístrate en segundos con autenticación segura, sin configuraciones complejas."
+        },
+        {
+          "title": "Importa tus documentos",
+          "description": "Sube PDFs, grabaciones de clase o apuntes manuscritos. Formatos admitidos: PDF, DOCX, TXT y más."
+        },
+        {
+          "title": "Deja que la IA trabaje",
+          "description": "Nuestra IA avanzada analiza tus documentos y los convierte en notas estructuradas, resúmenes y puntos clave."
+        },
+        {
+          "title": "Estudia de forma inteligente",
+          "description": "Usa notas mejoradas con cuestionarios interactivos, resúmenes automáticos y herramientas de repaso."
+        },
+        {
+          "title": "Sigue tu progreso",
+          "description": "Controla tus hábitos de estudio, tu evolución y recibe recomendaciones personalizadas."
+        }
+      ]
+    },
+    "stack": {
+      "eyebrow": "Lenguajes/Frameworks usados",
+      "title": "Construido con las mejores tecnologías",
+      "subtitle": "Studia se apoya en una stack moderna y probada para garantizar rendimiento, seguridad y escalabilidad.",
+      "technologies": [
+        {
+          "name": "Next.js 14",
+          "category": "Frontend",
+          "description": "Framework React moderno con App Router y optimizaciones avanzadas.",
+          "iconKey": "triangle"
+        },
+        {
+          "name": "React 18",
+          "category": "Frontend",
+          "description": "Librería UI con Server Components y Suspense.",
+          "iconKey": "react"
+        },
+        {
+          "name": "TypeScript",
+          "category": "Languages",
+          "description": "Tipado estático para un desarrollo más seguro y mantenible.",
+          "iconKey": "type"
+        },
+        {
+          "name": "Tailwind CSS",
+          "category": "Styling",
+          "description": "Framework CSS utilitario para un diseño rápido y coherente.",
+          "iconKey": "wind"
+        },
+        {
+          "name": "Prisma ORM",
+          "category": "Database",
+          "description": "ORM moderno con seguridad de tipos y migraciones automáticas.",
+          "iconKey": "database"
+        },
+        {
+          "name": "PostgreSQL",
+          "category": "Database",
+          "description": "Base de datos relacional robusta y de alto rendimiento.",
+          "iconKey": "database"
+        },
+        {
+          "name": "Claude AI (Anthropic)",
+          "category": "AI/ML",
+          "description": "IA generativa avanzada para análisis y creación de contenido.",
+          "iconKey": "listChecks"
+        },
+        {
+          "name": "Clerk Auth",
+          "category": "Security",
+          "description": "Autenticación segura con gestión de usuarios.",
+          "iconKey": "userCheck"
+        },
+        {
+          "name": "Vercel",
+          "category": "Hosting",
+          "description": "Plataforma de despliegue con CDN global y gran rendimiento.",
+          "iconKey": "triangle"
+        },
+        {
+          "name": "Framer Motion",
+          "category": "Animations",
+          "description": "Animaciones fluidas e interacciones avanzadas.",
+          "iconKey": "move"
+        },
+        {
+          "name": "PDF.js",
+          "category": "Processing",
+          "description": "Procesamiento y extracción de texto PDF en el cliente.",
+          "iconKey": "fileText"
+        },
+        {
+          "name": "Lucide Icons",
+          "category": "Design",
+          "description": "Biblioteca de íconos moderna y coherente.",
+          "iconKey": "smile"
+        }
+      ]
+    }
+  }
+}
