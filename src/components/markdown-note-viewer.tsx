@@ -612,7 +612,7 @@ export function MarkdownNoteViewer({ content }: MarkdownNoteViewerProps) {
 
   return (
     <div className="markdown-document">
-      <article className="markdown-content">
+      <article className="markdown-body">
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
           rehypePlugins={[rehypeKatex, rehypeHighlight, rehypeRaw]}

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* GitHub Markdown CSS - Professional markdown styling */
+@import "github-markdown-css/github-markdown.css";
+
 /* KaTeX Styles */
 @import "katex/dist/katex.min.css";
 
@@ -138,84 +141,76 @@
 }
 
 /* ===============================================
-   MARKDOWN DOCUMENT STYLES (PDF-like rendering)
+   MARKDOWN DOCUMENT STYLES
+   Using github-markdown-css as base
    =============================================== */
 
 .markdown-document {
     @apply w-full;
 }
 
-.markdown-document .markdown-content {
-    @apply bg-white dark:bg-slate-900 rounded-lg shadow-xl;
-    @apply p-8 md:p-12 lg:p-16;
+.markdown-document .markdown-body {
+    @apply p-6 md:p-8 lg:p-10;
+    @apply rounded-lg;
     @apply border border-slate-200 dark:border-slate-700;
-    font-family: "Georgia", "Times New Roman", serif;
-    line-height: 1.8;
-    color: #1a1a1a;
+    @apply bg-white dark:bg-slate-900;
 }
 
-.dark .markdown-document .markdown-content {
-    color: #e5e5e5;
-}
-
-/* Typography - Academic style */
-.markdown-content h1 {
-    font-family: "Helvetica Neue", "Arial", sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-}
-
-.markdown-content h2,
-.markdown-content h3,
-.markdown-content h4 {
-    font-family: "Helvetica Neue", "Arial", sans-serif;
-    font-weight: 600;
+/* Dark mode text color override */
+.dark .markdown-body {
+    color: #e6edf3 !important;
+    --fgColor-default: #e6edf3;
+    --fgColor-muted: #9198a1;
+    --bgColor-default: #0f172a;
+    --bgColor-muted: #161b22;
+    --borderColor-default: #3d444d;
+    --borderColor-muted: #3d444db3;
 }
 
 /* KaTeX math styling */
-.markdown-content .katex {
+.markdown-body .katex {
     font-size: 1.1em;
 }
 
-.markdown-content .katex-display {
+.markdown-body .katex-display {
     @apply my-6 overflow-x-auto py-4;
 }
 
-.markdown-content .katex-display > .katex {
+.markdown-body .katex-display > .katex {
     @apply text-center;
 }
 
 /* Code blocks */
-.markdown-content .code-block-wrapper {
+.markdown-body .code-block-wrapper {
     @apply rounded-lg overflow-hidden;
 }
 
-.markdown-content .code-pre {
+.markdown-body .code-pre {
     @apply !bg-slate-900 dark:!bg-slate-950;
     font-family: "Fira Code", "Consolas", "Monaco", monospace;
 }
 
-.markdown-content .code-pre code {
+.markdown-body .code-pre code {
     @apply !bg-transparent text-slate-100;
     font-size: 0.875rem;
     line-height: 1.7;
 }
 
 /* Inline code */
-.markdown-content .inline-code {
+.markdown-body .inline-code {
     font-family: "Fira Code", "Consolas", monospace;
     font-size: 0.875em;
 }
 
 /* Mermaid diagrams */
-.markdown-content .mermaid-container {
+.markdown-body .mermaid-container {
     @apply bg-slate-50 dark:bg-slate-800 rounded-lg p-4;
     @apply border border-slate-200 dark:border-slate-700;
     @apply overflow-x-auto;
     @apply flex justify-center;
 }
 
-.markdown-content .mermaid-container svg {
+.markdown-body .mermaid-container svg {
     @apply h-auto;
     max-width: 100%;
     max-height: 600px;
@@ -223,11 +218,11 @@
 }
 
 /* Node styles - light mode */
-.markdown-content .mermaid-container .node rect,
-.markdown-content .mermaid-container .node polygon,
-.markdown-content .mermaid-container .node circle,
-.markdown-content .mermaid-container .node ellipse,
-.markdown-content .mermaid-container .statediagram-state rect {
+.markdown-body .mermaid-container .node rect,
+.markdown-body .mermaid-container .node polygon,
+.markdown-body .mermaid-container .node circle,
+.markdown-body .mermaid-container .node ellipse,
+.markdown-body .mermaid-container .statediagram-state rect {
     fill: #e2e8f0 !important;
     stroke: #94a3b8 !important;
     stroke-width: 1px !important;
@@ -236,193 +231,123 @@
 }
 
 /* Node styles - dark mode */
-.dark .markdown-content .mermaid-container .node rect,
-.dark .markdown-content .mermaid-container .node polygon,
-.dark .markdown-content .mermaid-container .node circle,
-.dark .markdown-content .mermaid-container .node ellipse,
-.dark .markdown-content .mermaid-container .statediagram-state rect {
+.dark .markdown-body .mermaid-container .node rect,
+.dark .markdown-body .mermaid-container .node polygon,
+.dark .markdown-body .mermaid-container .node circle,
+.dark .markdown-body .mermaid-container .node ellipse,
+.dark .markdown-body .mermaid-container .statediagram-state rect {
     fill: #334155 !important;
     stroke: #64748b !important;
 }
 
 /* Cluster/group styles */
-.markdown-content .mermaid-container .cluster rect {
+.markdown-body .mermaid-container .cluster rect {
     fill: #f1f5f9 !important;
     stroke: #cbd5e1 !important;
     stroke-width: 1px !important;
 }
 
-.dark .markdown-content .mermaid-container .cluster rect {
+.dark .markdown-body .mermaid-container .cluster rect {
     fill: #1e293b !important;
     stroke: #475569 !important;
 }
 
 /* Text labels in nodes */
-.markdown-content .mermaid-container .nodeLabel,
-.markdown-content .mermaid-container .label {
+.markdown-body .mermaid-container .nodeLabel,
+.markdown-body .mermaid-container .label {
     color: #1e293b !important;
     font-family: inherit !important;
     font-size: 13px !important;
     font-weight: 500 !important;
 }
 
-.dark .markdown-content .mermaid-container .nodeLabel,
-.dark .markdown-content .mermaid-container .label {
+.dark .markdown-body .mermaid-container .nodeLabel,
+.dark .markdown-body .mermaid-container .label {
     color: #f1f5f9 !important;
 }
 
 /* Edge labels */
-.markdown-content .mermaid-container .edgeLabel {
+.markdown-body .mermaid-container .edgeLabel {
     background-color: #f8fafc !important;
     font-size: 12px !important;
-    padding: 2px 4px !important;
+    padding: 0 !important;
 }
 
-.dark .markdown-content .mermaid-container .edgeLabel {
+.dark .markdown-body .mermaid-container .edgeLabel {
     background-color: #1e293b !important;
     color: #cbd5e1 !important;
 }
 
 /* Arrow lines */
-.markdown-content .mermaid-container .flowchart-link,
-.markdown-content .mermaid-container .transition,
-.markdown-content .mermaid-container path.path {
+.markdown-body .mermaid-container .flowchart-link,
+.markdown-body .mermaid-container .transition,
+.markdown-body .mermaid-container path.path {
     stroke: #64748b !important;
     stroke-width: 1.5px !important;
 }
 
-.dark .markdown-content .mermaid-container .flowchart-link,
-.dark .markdown-content .mermaid-container .transition,
-.dark .markdown-content .mermaid-container path.path {
+.dark .markdown-body .mermaid-container .flowchart-link,
+.dark .markdown-body .mermaid-container .transition,
+.dark .markdown-body .mermaid-container path.path {
     stroke: #94a3b8 !important;
 }
 
 /* Arrow markers */
-.markdown-content .mermaid-container .marker,
-.markdown-content .mermaid-container marker path {
+.markdown-body .mermaid-container .marker,
+.markdown-body .mermaid-container marker path {
     fill: #64748b !important;
 }
 
-.dark .markdown-content .mermaid-container .marker,
-.dark .markdown-content .mermaid-container marker path {
+.dark .markdown-body .mermaid-container .marker,
+.dark .markdown-body .mermaid-container marker path {
     fill: #94a3b8 !important;
 }
 
 /* State diagram specific */
-.markdown-content .mermaid-container .statediagram-state .state-title {
+.markdown-body .mermaid-container .statediagram-state .state-title {
     font-weight: 600 !important;
 }
 
 /* Sequence diagram specific */
-.markdown-content .mermaid-container .actor {
+.markdown-body .mermaid-container .actor {
     fill: #e2e8f0 !important;
     stroke: #94a3b8 !important;
 }
 
-.dark .markdown-content .mermaid-container .actor {
+.dark .markdown-body .mermaid-container .actor {
     fill: #334155 !important;
     stroke: #64748b !important;
 }
 
 /* Class diagram specific */
-.markdown-content .mermaid-container .classGroup rect {
+.markdown-body .mermaid-container .classGroup rect {
     fill: #e2e8f0 !important;
     stroke: #94a3b8 !important;
 }
 
-.dark .markdown-content .mermaid-container .classGroup rect {
+.dark .markdown-body .mermaid-container .classGroup rect {
     fill: #334155 !important;
     stroke: #64748b !important;
 }
 
-/* Tables */
-.markdown-content .table-wrapper {
-    @apply rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700;
+/* Lists - Fix inline display issue */
+.markdown-body li > p {
+    display: inline;
 }
 
-.markdown-content table {
-    @apply w-full;
-}
-
-.markdown-content th {
-    @apply bg-slate-100 dark:bg-slate-800 font-semibold;
-    font-family: "Helvetica Neue", "Arial", sans-serif;
-}
-
-.markdown-content td {
-    @apply bg-white dark:bg-slate-900;
-}
-
-/* Blockquotes - Definition style */
-.markdown-content blockquote {
+/* Blockquotes - Enhanced style */
+.markdown-body blockquote {
     @apply bg-slate-50 dark:bg-slate-800/50;
-    @apply border-l-4 border-primary;
-    @apply pl-6 pr-4 py-3 my-6;
     @apply rounded-r-lg;
 }
 
-.markdown-content blockquote p {
-    @apply my-0 text-slate-700 dark:text-slate-300;
-}
-
-/* Lists */
-.markdown-content ul,
-.markdown-content ol {
-    @apply pl-6;
-}
-
-.markdown-content li {
-    @apply my-2;
-    display: list-item;
-}
-
-.markdown-content li > p {
-    @apply inline;
-}
-
-.markdown-content li > code {
-    @apply inline;
-}
-
-.markdown-content li::marker {
-    @apply text-primary font-bold;
-}
-
-/* Fix inline code in lists */
-.markdown-content li .inline-code {
-    @apply inline align-baseline;
-}
-
-/* Links */
-.markdown-content a {
-    @apply text-blue-600 dark:text-blue-400;
-    @apply underline decoration-blue-300 dark:decoration-blue-600;
-    @apply underline-offset-2;
-    @apply hover:decoration-blue-500;
-    transition: text-decoration-color 0.2s;
-}
-
-/* Images */
-.markdown-content figure {
-    @apply my-8;
-}
-
-.markdown-content figure img {
-    @apply shadow-lg;
-}
-
-/* Horizontal rules */
-.markdown-content hr {
-    @apply my-10 border-t-2 border-slate-200 dark:border-slate-700;
-}
-
 /* Math-plot containers */
-.markdown-content .math-plot-container {
+.markdown-body .math-plot-container {
     @apply shadow-sm;
 }
 
 /* Task lists (GFM) */
-.markdown-content input[type="checkbox"] {
+.markdown-body input[type="checkbox"] {
     @apply mr-2 rounded;
     @apply accent-primary;
 }
@@ -433,25 +358,25 @@
         @apply max-w-none shadow-none;
     }
     
-    .markdown-document .markdown-content {
+    .markdown-document .markdown-body {
         @apply p-0 shadow-none border-none;
     }
     
-    .markdown-content .mermaid-container,
-    .markdown-content .math-plot-container {
+    .markdown-body .mermaid-container,
+    .markdown-body .math-plot-container {
         break-inside: avoid;
     }
 }
 
 /* Highlight.js overrides for better integration */
-.markdown-content pre code.hljs {
+.markdown-body pre code.hljs {
     @apply !bg-transparent;
     padding: 0;
 }
 
 /* Emoji styling */
-.markdown-content p,
-.markdown-content li {
+.markdown-body p,
+.markdown-body li {
     @apply break-words;
 }
 
