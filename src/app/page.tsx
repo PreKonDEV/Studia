@@ -16,6 +16,8 @@ import enMessages from "@/messages/en.json";
 import esMessages from "@/messages/es.json";
 import { Lang, useLanguage } from "@/app/providers/LanguageProvider";
 
+const TIME_ZONE = "UTC";
+
 type Messages = typeof frMessages;
 
 const messagesMap: Record<Lang, Messages> = {
@@ -55,25 +57,27 @@ function LandingPageContent({ lang, onChangeLang }: LandingProps) {
           aria-label="Global"
           className="flex items-center justify-between p-6 lg:px-8"
         >
-          <div className="flex lg:flex-1 items-center gap-3">
+          <div className="flex lg:flex-1 items-center gap-4">
             <a href="#" className="-m-1.5 p-1.5">
               <h1 className="text-2xl text-white font-bold">{t("brand")}</h1>
             </a>
-            <DarkModeToogle />
+            <div className="flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/90">
+              <DarkModeToogle />
+              <select
+                value={lang}
+                onChange={(e) => onChangeLang(e.target.value as Lang)}
+                className="bg-transparent text-sm focus:outline-none"
+                aria-label="Select language"
+              >
+                {languageOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="hidden lg:flex lg:items-center lg:gap-4">
-            <select
-              value={lang}
-              onChange={(e) => onChangeLang(e.target.value as Lang)}
-              className="bg-transparent text-white/90 text-sm border border-white/20 rounded px-2 py-1 focus:outline-none"
-              aria-label="Select language"
-            >
-              {languageOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
             <div className="flex lg:gap-x-12">
               {navigation.map((item) => (
                 <a
@@ -300,7 +304,11 @@ export default function Example() {
   const locale = selectedLang.toLowerCase() as "fr" | "en" | "es";
 
   return (
-    <NextIntlClientProvider messages={messages} locale={locale}>
+    <NextIntlClientProvider
+      messages={messages}
+      locale={locale}
+      timeZone={TIME_ZONE}
+    >
       <LandingPageContent lang={selectedLang} onChangeLang={setLang} />
     </NextIntlClientProvider>
   );
