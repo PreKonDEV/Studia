@@ -61,6 +61,7 @@
     "highlight.js": "^11.11.1",
     "html2canvas": "^1.4.1",
     "input-otp": "^1.4.2",
+    "js-cookie": "^3.0.5",
     "jspdf": "^3.0.3",
     "katex": "^0.16.25",
     "lucide-react": "^0.543.0",
