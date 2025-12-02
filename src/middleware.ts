@@ -37,10 +37,16 @@ export default clerkMiddleware((auth, req) => {
       /\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)$/
     )
   ) {
-    return;
+    return NextResponse.next();
   }
 
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/notes")) {
+  if (
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/notes") ||
+    pathname.startsWith("/sign-in") ||
+    pathname.startsWith("/sign-up") ||
+    pathname.startsWith("/clerk")
+  ) {
     return NextResponse.next();
   }
 
