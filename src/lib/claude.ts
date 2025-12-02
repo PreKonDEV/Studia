@@ -326,6 +326,7 @@ export interface AnswerFeedbackParams {
   correctAnswer: string;
   userAnswer: string;
   explanation: string;
+  language?: string;
 }
 
 export interface AnswerFeedback {
@@ -340,7 +341,7 @@ export interface AnswerFeedback {
 export async function getAnswerFeedback(
   params: AnswerFeedbackParams
 ): Promise<AnswerFeedback> {
-  const prompts = loadPrompts();
+  const prompts = loadPrompts(params.language || "FR");
   const feedbackPrompt = prompts.answer_feedback;
 
   const userMessage = feedbackPrompt.userPromptTemplate

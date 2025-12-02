@@ -172,6 +172,7 @@ export async function POST(
           correctAnswer: question.correctAnswer,
           userAnswer: userAnswerStr,
           explanation: question.explanation || '',
+          language: attempt.quiz.language || 'FR',
         });
         feedback = feedbackResult.feedback;
         
