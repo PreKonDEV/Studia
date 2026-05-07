@@ -1,28 +1,28 @@
-# Studia - AI-Powered Note Taking Application
+# Studia
 
-An intelligent note-taking platform that uses **Claude AI (Anthropic)** to transform PDF documents into structured notes, quizzes, and summaries.
+Studia is a note-taking platform that uses Claude AI (Anthropic) to turn PDF documents into structured notes, quizzes, and summaries.
 
-## 🚀 Features
+## Features
 
-- 📄 **PDF Upload & Processing**: Upload PDF documents and extract text automatically
-- 🤖 **AI-Powered Note Generation**: Generate structured notes from PDFs using Claude AI
-- 📝 **Quiz Generation**: Automatically create quiz questions from document content
-- 📊 **Summaries**: Get concise summaries of lengthy documents
-- 🏢 **Workspace Organization**: Organize notes into spaces by topic or project
-- 🔐 **Secure Authentication**: User authentication powered by Clerk
-- 🎨 **Modern UI**: Beautiful interface built with Tailwind CSS and Radix UI
+- PDF upload and text extraction
+- Note generation from PDF content with Claude AI
+- Quiz generation from uploaded material
+- Summaries for long documents
+- Space-based organization
+- Authentication with Clerk
+- Interface built with Tailwind CSS and Radix UI
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Framework**: Next.js 15.5.2 with App Router
 - **Frontend**: React 19.1.0, TypeScript
 - **Styling**: Tailwind CSS 4.0
 - **Database**: PostgreSQL with Prisma ORM
 - **Authentication**: Clerk
-- **AI**: Claude AI (Anthropic) - **NOT OpenAI**
+- **AI**: Claude AI (Anthropic)
 - **UI Components**: Radix UI + shadcn/ui
 
-## ⚙️ Setup
+## Setup
 
 ### Prerequisites
 
@@ -63,8 +63,6 @@ CLAUDE_API_KEY=sk-ant-api03-your-key-here
 CLAUDE_MODEL=claude-3-5-sonnet-20241022
 ```
 
-📖 **See [ENV_SETUP.md](./ENV_SETUP.md) for detailed setup instructions**
-
 4. **Set up the database**
 
 ```bash
@@ -87,7 +85,7 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
 
-## 🤖 Claude AI Integration
+## Claude AI Integration
 
 This application uses **Claude AI by Anthropic** instead of OpenAI for all AI features.
 
@@ -102,17 +100,15 @@ This application uses **Claude AI by Anthropic** instead of OpenAI for all AI fe
 3. **Generate Summary**: `/api/ai/generate-summary`
    - Produces concise summaries of documents
 
-📖 **See [CLAUDE_INTEGRATION.md](./CLAUDE_INTEGRATION.md) for complete API documentation**
-
 ### Why Claude?
 
-- ✅ More accurate for educational content
-- ✅ Better context understanding
-- ✅ Longer context windows
-- ✅ Competitive pricing
-- ✅ Strong safety and ethics focus
+- Good fit for educational content
+- Strong context understanding
+- Long context windows
+- Competitive pricing
+- Clear API and model options
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 ai-note/
@@ -133,11 +129,10 @@ ai-note/
 ├── prisma/
 │   └── schema.prisma          # Database schema
 ├── .env.local                 # Environment variables (not in git)
-├── CLAUDE_INTEGRATION.md      # Claude API documentation
-└── ENV_SETUP.md              # Environment setup guide
+└── README.md                  # Project overview and setup
 ```
 
-## 🔧 Available Scripts
+## Available Scripts
 
 ```bash
 npm run dev          # Start development server
@@ -149,32 +144,26 @@ npm run db:studio    # Open Prisma Studio
 npm run db:migrate   # Run database migrations
 ```
 
-## 📚 Documentation
+## Security Notes
 
-- [Environment Setup Guide](./ENV_SETUP.md) - Step-by-step environment configuration
-- [Claude Integration Guide](./CLAUDE_INTEGRATION.md) - Complete AI API documentation
-- [Project Documentation](./TP3/Partie-A.md) - Detailed project specifications (French)
+- `.env.local` is gitignored by default
+- Never commit API keys to version control
+- All AI endpoints require authentication
+- User permissions are validated on every request
+- Use different API keys for development and production
 
-## 🔒 Security Notes
-
-- ✅ `.env.local` is gitignored by default
-- ✅ Never commit API keys to version control
-- ✅ All AI endpoints require authentication
-- ✅ User permissions are validated on every request
-- ⚠️ Remember to use different API keys for development and production
-
-## 🤝 Contributing
+## Contributing
 
 1. Create a feature branch
 2. Make your changes
 3. Test thoroughly
 4. Submit a pull request
 
-## 📝 License
+## License
 
 This project is part of the INF6150 course at UQAM.
 
-## 🆘 Troubleshooting
+## Troubleshooting
 
 ### "CLAUDE_API_KEY is not configured"
 - Check that `.env.local` exists and contains your Claude API key
@@ -189,7 +178,7 @@ This project is part of the INF6150 course at UQAM.
 - Verify Clerk keys are correct in `.env.local`
 - Check Clerk dashboard for application status
 
-## 🔗 Useful Links
+## Useful Links
 
 - [Next.js Documentation](https://nextjs.org/docs)
 - [Anthropic Claude API](https://docs.anthropic.com/)
