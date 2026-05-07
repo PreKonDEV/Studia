@@ -17,37 +17,37 @@
 
 ## 1. Exigences implémentées — Sprint 3
 
-### 1.1 Système de Quiz (User Story #XX)
+### 1.1 Système de Quiz
 
 **Exigence :** En tant qu'étudiant, je veux pouvoir générer des quiz à partir de mes notes pour tester mes connaissances.
 
 **Critères d'acceptation :**
-- ✅ Génération automatique de questions par IA (Claude)
-- ✅ 4 types de questions : QCM, Vrai/Faux, Réponse courte, Réponse longue
-- ✅ Configuration du niveau de difficulté (Facile, Moyen, Difficile)
-- ✅ Configuration du niveau académique (Secondaire, Cégep, Université)
-- ✅ Historique des tentatives avec scores
-- ✅ Feedback intelligent par l'IA sur les réponses
+- Génération automatique de questions par IA (Claude)
+- 4 types de questions : QCM, Vrai/Faux, Réponse courte, Réponse longue
+- Configuration du niveau de difficulté (Facile, Moyen, Difficile)
+- Configuration du niveau académique (Secondaire, Cégep, Université)
+- Historique des tentatives avec scores
+- Feedback intelligent par l'IA sur les réponses
 
-### 1.2 Internationalisation (User Story #XX)
+### 1.2 Internationalisation
 
 **Exigence :** En tant qu'utilisateur, je veux pouvoir utiliser l'application dans ma langue préférée.
 
 **Critères d'acceptation :**
-- ✅ Support de 3 langues : Français, Anglais, Espagnol
-- ✅ Sélecteur de langue dans l'interface
-- ✅ Génération de contenu IA dans la langue choisie
-- ✅ Landing page traduite
+- Support de 3 langues : Français, Anglais, Espagnol
+- Sélecteur de langue dans l'interface
+- Génération de contenu IA dans la langue choisie
+- Landing page traduite
 
-### 1.3 Visualisation Markdown avancée (User Story #XX)
+### 1.3 Visualisation Markdown avancée
 
 **Exigence :** En tant qu'étudiant, je veux voir mes notes avec un rendu professionnel incluant les formules mathématiques et diagrammes.
 
 **Critères d'acceptation :**
-- ✅ Support LaTeX pour équations ($..$ et $$..$$)
-- ✅ Support Mermaid pour diagrammes
-- ✅ Coloration syntaxique du code
-- ✅ Style professionnel (GitHub Markdown CSS)
+- Support LaTeX pour équations
+- Support Mermaid pour diagrammes
+- Coloration syntaxique du code
+- Style professionnel (GitHub Markdown CSS)
 
 ---
 
@@ -227,6 +227,5 @@ npm run dev
 |----------|--------|
 | Commits | 15 |
 | Fichiers modifiés | 41 |
-| Lignes ajoutées | ~9,500 |
 | Nouvelles dépendances | 10 |
 | Nouvelles tables DB | 4 |
